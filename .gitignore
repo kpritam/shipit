@@ -1,0 +1,32 @@
+# Run output: every /shipit run writes artifacts here. Never commit them.
+runs/
+.agents/
+
+# Claude Code local state. Track only the pipeline's own agents, skills and workflows.
+.claude/*
+!.claude/agents/
+!.claude/workflows/
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/shipit/
+!.claude/skills/shipit-followup/
+.claude/settings.local.json
+
+# Dependencies and builds
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Secrets and local env
+.env
+.env.*
+!.env.example
+*.pem
+
+# OS and editor noise
+.DS_Store
+.idea/
+.vscode/
+*.log

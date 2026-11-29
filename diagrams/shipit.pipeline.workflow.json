@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Shipit Pipeline Workflow",
+    "output": "diagrams/shipit.pipeline.workflow.html",
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "gates", "label": "Bounded gates and retries", "focus": ["setup", "implement", "deslop", "judge", "fix", "verify"], "note": "Every loop is bounded: 3 implement attempts, 2 fix cycles, 2 verify cycles." },
+      { "id": "review-panel", "label": "Review, judge, fix loop", "focus": ["review", "judge", "fix"], "note": "Reviewers report everything they can support; the judge is the only filtering stage." },
+      { "id": "stops", "label": "Where a run stops for a human", "focus": ["setup", "plan", "judge", "verify", "stopped"], "note": "Baseline red, open questions, or exhausted cycles all land here." }
+    ]
+  },
+  "lanes": [
+    { "id": "laneB", "label": "Setup + Stop Conditions", "variant": "exception" },
+    { "id": "laneV", "label": "Locate + Verify + Ship" },
+    { "id": "laneP", "label": "Plan + Deslop" },
+    { "id": "laneI", "label": "Implement + Review" },
+    { "id": "laneJ", "label": "Fix + Judge + Archive" }
+  ],
+  "phases": [
+    { "id": "discover", "label": "Setup & Discover", "fromCol": 0, "toCol": 1 },
+    { "id": "shape", "label": "Plan, Implement & Deslop", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "shiprelease", "label": "Judge, Verify & Ship", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["setup", "locate", "plan", "implement", "deslop", "review", "judge", "verify", "pr", "archive"],
+  "nodes": [
+    { "id": "setup", "lane": "laneB", "col": 0, "type": "backend", "label": "Setup", "sublabel": "baseline gate + size" },
+    { "id": "locate", "lane": "laneV", "col": 1, "type": "backend", "label": "Locate", "sublabel": "parallel sweeps", "tag": "skip if trivial" },
+    { "id": "plan", "lane": "laneP", "col": 2, "type": "backend", "label": "Plan", "sublabel": "criteria + tasks", "tag": "opus" },
+    { "id": "implement", "lane": "laneI", "col": 2, "type": "backend", "label": "Implement", "sublabel": "gated" },
+    { "id": "deslop", "lane": "laneP", "col": 3, "type": "backend", "label": "Deslop", "sublabel": "cleanup" },
+    { "id": "review", "lane": "laneI", "col": 3, "type": "backend", "label": "Review", "sublabel": "3 lenses" },
+    { "id": "judge", "lane": "laneJ", "col": 4, "type": "security", "label": "Judge", "sublabel": "adjudicate", "tag": "opus" },
+    { "id": "verify", "lane": "laneV", "col": 4, "type": "cloud", "label": "Verify", "sublabel": "real app", "tag": "2x" },
+    { "id": "pr", "lane": "laneV", "col": 5, "type": "external", "label": "PR", "sublabel": "open PR" },
+    { "id": "archive", "lane": "laneJ", "col": 5, "type": "database", "label": "Archive", "sublabel": "manifest + trace" },
+    { "id": "fix", "lane": "laneJ", "col": 0, "type": "backend", "label": "Fix", "sublabel": "must_fix items" },
+    { "id": "stopped", "lane": "laneB", "col": 1, "type": "security", "label": "Stopped", "sublabel": "needs a human" }
+  ],
+  "edges": [
+    { "from": "setup", "to": "locate" },
+    { "from": "locate", "to": "plan" },
+    { "from": "plan", "to": "implement" },
+    { "from": "implement", "to": "deslop", "via": [[300, 450], [430, 450]], "fromSide": "top", "toSide": "bottom" },
+    { "from": "deslop", "to": "review" },
+    { "from": "review", "to": "judge" },
+    { "from": "judge", "to": "verify", "variant": "emphasis" },
+    { "from": "verify", "to": "pr" },
+    { "from": "pr", "to": "archive" },
+    { "from": "setup", "to": "stopped", "label": "baseline red", "variant": "security", "role": "error", "labelDy": -20 },
+    { "from": "plan", "to": "stopped", "label": "needs_input", "variant": "security", "role": "error", "fromSide": "top", "toSide": "right", "labelSegment": 0, "labelDy": -20 },
+    { "from": "judge", "to": "fix", "label": "must_fix", "variant": "dashed", "role": "branch", "fromSide": "left", "toSide": "right", "via": [[294, 615]], "labelDy": -20 },
+    { "from": "fix", "to": "review", "label": "recheck", "variant": "dashed", "role": "return", "via": [[430, 615]], "toSide": "bottom", "labelDy": 35 },
+    { "from": "verify", "to": "stopped", "label": "unproven", "variant": "security", "role": "error", "fromSide": "top", "toSide": "right" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Every Stage Writes an Artifact", "items": ["A stage with no file archived is a stage nobody can audit", "Archive checks the filesystem, not the manifest, for what's missing"] },
+    { "dot": "rose", "title": "Judge Is the Only Filter", "items": ["Reviewers report everything; only the judge ranks or drops", "A dropped finding reaches nobody - only wrong claims get dropped"] },
+    { "dot": "cyan", "title": "Nothing Ships Unverified", "items": ["Verify drives the real app, not a mock or a unit test", "Two bounded fix cycles, then the run stops for a human"] }
+  ]
+}

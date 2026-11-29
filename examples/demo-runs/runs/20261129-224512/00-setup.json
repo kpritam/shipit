@@ -1,0 +1,10 @@
+{
+  "run_dir_ready": true,
+  "baseline_passed": true,
+  "baseline_failures": [],
+  "baseline_log": "/home/dev/.shipit/runs/20261129-224512/gates/00-baseline.log",
+  "size": "standard",
+  "size_reason": "Global key handler plus palette navigation.",
+  "repo_notes": "Command palette in src/features/palette.",
+  "compile_scope_command": "npx tsc --noEmit"
+}

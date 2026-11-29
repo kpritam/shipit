@@ -1,0 +1,543 @@
+{
+  "schema_version": 1,
+  "status": "pr_opened",
+  "run_id": "20261112-143010",
+  "task": "Retry failed webhook deliveries with exponential backoff and jitter, dead-lettering after 8 attempts",
+  "repo": "/home/dev/src/acme/payments-api",
+  "base_sha": "a45675e2de1fb871350cf2aaa0d79794c484e708",
+  "gate_command": "make check",
+  "stages": [
+    "setup",
+    "locate-symbols",
+    "locate-surface",
+    "locate-tests",
+    "locate",
+    "plan",
+    "implement-t1-a1",
+    "gate-implement-t1-a1",
+    "implement-t2-a1",
+    "gate-implement-t2-a1",
+    "implement-t3-a1",
+    "gate-implement-t3-a1",
+    "implement",
+    "deslop",
+    "gate-post-deslop",
+    "deslop-tests",
+    "gate-post-test-deslop",
+    "review-standards-c0",
+    "review-correctness-c0",
+    "review-criteria-c0",
+    "judge-c0",
+    "verify-a1",
+    "pr"
+  ],
+  "counts": {
+    "lenses_run": [
+      "standards",
+      "criteria",
+      "correctness"
+    ],
+    "findings_total": 4,
+    "findings_by_severity": {
+      "blocker": 0,
+      "major": 0,
+      "minor": 2,
+      "unknown": 2
+    },
+    "findings_by_lens": {
+      "standards": 1,
+      "criteria": 0,
+      "correctness": 3
+    },
+    "must_fix": 0,
+    "deferred": 2,
+    "dropped": 2,
+    "fix_cycles": 0,
+    "slop_removed": 1,
+    "tests_removed": 0,
+    "tasks_implemented": 3,
+    "criteria_total": 4,
+    "criteria_proven": 4,
+    "gate_runs": 5,
+    "gates_failed": 0,
+    "implement_attempts": 3,
+    "fix_attempts": 0,
+    "verify_attempts": 1
+  },
+  "started_at": "2026-11-12T14:30:10Z",
+  "strong_model": "claude-opus-5-5",
+  "budget_total": null,
+  "stage_records": [
+    {
+      "stage": "setup",
+      "type": "setup",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": null
+    },
+    {
+      "stage": "locate-symbols",
+      "type": "locate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-locator"
+    },
+    {
+      "stage": "locate-surface",
+      "type": "locate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-locator"
+    },
+    {
+      "stage": "locate-tests",
+      "type": "locate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-locator"
+    },
+    {
+      "stage": "plan",
+      "type": "plan",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-planner"
+    },
+    {
+      "stage": "implement-t1-a1",
+      "type": "implement",
+      "model": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-implementer",
+      "task_id": "t1"
+    },
+    {
+      "stage": "gate-implement-t1-a1",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "implement-t2-a1",
+      "type": "implement",
+      "model": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-implementer",
+      "task_id": "t2"
+    },
+    {
+      "stage": "gate-implement-t2-a1",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "implement-t3-a1",
+      "type": "implement",
+      "model": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-implementer",
+      "task_id": "t3"
+    },
+    {
+      "stage": "gate-implement-t3-a1",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "deslop",
+      "type": "deslop",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "agent_type": "shipit-deslop"
+    },
+    {
+      "stage": "gate-post-deslop",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "deslop-tests",
+      "type": "deslop-tests",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-test-deslop"
+    },
+    {
+      "stage": "gate-post-test-deslop",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "review-standards-c0",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": 0
+    },
+    {
+      "stage": "review-correctness-c0",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": 0
+    },
+    {
+      "stage": "review-criteria-c0",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": 0
+    },
+    {
+      "stage": "judge-c0",
+      "type": "judge",
+      "model": "claude-opus-5-5",
+      "effort": "max",
+      "agent_type": "shipit-judge",
+      "cycle": 0,
+      "ok": true
+    },
+    {
+      "stage": "verify-a1",
+      "type": "verify",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-verifier",
+      "ok": true
+    },
+    {
+      "stage": "pr",
+      "type": "pr",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-pr"
+    }
+  ],
+  "resumed_from": null,
+  "hydrated_stages": [],
+  "tokens_total": 2086415,
+  "pr": {
+    "pr_url": "https://github.com/acme/payments-api/pull/219",
+    "branch": "shipit/webhook-retry-backoff",
+    "base": "main",
+    "title": "Retry webhook deliveries with capped exponential backoff",
+    "commit_sha": "15a2955cb5598e9a0daf53a56150c33ee24dec02"
+  },
+  "plan": {
+    "summary": "Compute next_attempt_at from a capped exponential schedule with full jitter, persist it, and add a dead_letter terminal state.",
+    "pr_summary": "Failed webhook deliveries now retry on a capped exponential schedule with full jitter and move to dead_letter after the 8th attempt. Retry state is stored on the delivery row, so a restart does not reset it.",
+    "commit_subject": "Retry webhook deliveries with capped exponential backoff",
+    "acceptance_criteria": [
+      "A failed webhook delivery is retried with exponential backoff starting at 30 s and capped at 1 h",
+      "Each retry delay includes full jitter so deliveries to one endpoint do not synchronize",
+      "After the 8th failed attempt the delivery moves to the dead-letter state and is not retried",
+      "Attempt count and next_attempt_at survive a service restart"
+    ],
+    "must_not_change": [
+      "Delivery payload signing",
+      "The 5 s poll interval"
+    ],
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Add a backoff schedule with full jitter",
+        "files": [
+          "internal/webhooks/backoff.go",
+          "internal/webhooks/backoff_test.go"
+        ],
+        "steps": [
+          "delay = rand(0, min(1h, 30s * 2^n))"
+        ],
+        "verification": "go test ./internal/webhooks/...",
+        "consumes": [],
+        "produces": [
+          "webhooks.NextDelay"
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Persist attempt_count and next_attempt_at",
+        "files": [
+          "db/migrations/0043_delivery_retry.sql",
+          "internal/webhooks/worker.go"
+        ],
+        "steps": [
+          "Add the columns",
+          "Pick deliveries where next_attempt_at <= now()"
+        ],
+        "verification": "go test ./internal/webhooks/...",
+        "consumes": [
+          "webhooks.NextDelay"
+        ],
+        "produces": []
+      },
+      {
+        "id": "t3",
+        "title": "Dead-letter after the 8th failed attempt",
+        "files": [
+          "internal/webhooks/delivery.go",
+          "internal/webhooks/delivery_test.go"
+        ],
+        "steps": [
+          "Add StateDeadLetter",
+          "Stop scheduling once attempt_count reaches 8"
+        ],
+        "verification": "go test ./internal/webhooks/...",
+        "consumes": [],
+        "produces": [
+          "webhooks.StateDeadLetter"
+        ]
+      }
+    ],
+    "seams": [],
+    "test_plan": [
+      "Table test of NextDelay bounds",
+      "Fake-clock worker test across 8 failures",
+      "Restart test that reloads state from Postgres"
+    ],
+    "decisions": [
+      {
+        "decision": "Full jitter rather than equal jitter",
+        "why": "Lower contention for many deliveries to one endpoint"
+      }
+    ],
+    "open_questions": [],
+    "standards_skills": [],
+    "notes": ""
+  },
+  "impl": {
+    "status": "success",
+    "changed_files": [
+      "internal/webhooks/backoff.go",
+      "internal/webhooks/backoff_test.go",
+      "db/migrations/0043_delivery_retry.sql",
+      "internal/webhooks/worker.go",
+      "internal/webhooks/worker_test.go",
+      "internal/webhooks/delivery.go",
+      "internal/webhooks/delivery_test.go"
+    ],
+    "diff_summary": "t1: Added NextDelay with a 30 s base, 1 h cap and full jitter, plus a table test of its bounds.\nt2: Stored attempt_count and next_attempt_at on deliveries and changed the poll query to pick only due rows.\nt3: Added the dead_letter state and stopped scheduling after the 8th failed attempt.",
+    "commit_message": "Retry webhook deliveries with capped exponential backoff",
+    "deviations": [],
+    "criteria_unmet": [],
+    "tasks": [
+      {
+        "task": "t1",
+        "status": "success",
+        "changed_files": [
+          "internal/webhooks/backoff.go",
+          "internal/webhooks/backoff_test.go"
+        ],
+        "diff_summary": "Added NextDelay with a 30 s base, 1 h cap and full jitter, plus a table test of its bounds.",
+        "commit_message": "Added NextDelay with a 30 s base, 1 h cap and full jitter, plus a table test of its bounds",
+        "interfaces_produced": [
+          "webhooks.NextDelay(attempt int, rnd func() float64) time.Duration"
+        ],
+        "deviations": [],
+        "criteria_unmet": []
+      },
+      {
+        "task": "t2",
+        "status": "success",
+        "changed_files": [
+          "db/migrations/0043_delivery_retry.sql",
+          "internal/webhooks/worker.go",
+          "internal/webhooks/worker_test.go"
+        ],
+        "diff_summary": "Stored attempt_count and next_attempt_at on deliveries and changed the poll query to pick only due rows.",
+        "commit_message": "Stored attempt_count and next_attempt_at on deliveries and changed the poll query to pick only due rows",
+        "interfaces_produced": [],
+        "deviations": [],
+        "criteria_unmet": []
+      },
+      {
+        "task": "t3",
+        "status": "success",
+        "changed_files": [
+          "internal/webhooks/delivery.go",
+          "internal/webhooks/delivery_test.go"
+        ],
+        "diff_summary": "Added the dead_letter state and stopped scheduling after the 8th failed attempt.",
+        "commit_message": "Added the dead_letter state and stopped scheduling after the 8th failed attempt",
+        "interfaces_produced": [],
+        "deviations": [],
+        "criteria_unmet": []
+      }
+    ]
+  },
+  "deslop": {
+    "removed": [
+      {
+        "file": "internal/webhooks/backoff.go",
+        "what": "Doc comment repeating the formula already in the code",
+        "kind": "comment"
+      }
+    ],
+    "left_alone": [],
+    "net_lines_delta": -3,
+    "changed_files": [
+      "internal/webhooks/backoff.go"
+    ],
+    "behavior_preserved": true
+  },
+  "testDeslop": {
+    "removed": [],
+    "kept": [
+      {
+        "file": "internal/webhooks/backoff_test.go",
+        "why": "Bounds table is the only check of the cap"
+      },
+      {
+        "file": "internal/webhooks/worker_test.go",
+        "why": "Fake-clock test is the only end-to-end check of the schedule"
+      }
+    ],
+    "renamed": [],
+    "observations": [],
+    "tests_removed": 0,
+    "changed_files": [],
+    "gate_still_green": true
+  },
+  "reviews": [
+    {
+      "lens": "standards",
+      "findings": [
+        {
+          "file": "internal/webhooks/delivery.go",
+          "line": 77,
+          "severity": "minor",
+          "quote": "if d.AttemptCount >= 8 {",
+          "what": "Magic number 8 for the attempt limit",
+          "fix": "Use a named maxDeliveryAttempts constant"
+        }
+      ],
+      "coverage_notes": "Read the newest patch, then the nearest existing file of each kind it touches. Checked naming, error wrapping, package layout and test structure against the repo's own conventions."
+    },
+    {
+      "lens": "criteria",
+      "findings": [],
+      "coverage_notes": "Each criterion is met: schedule at backoff.go:14, jitter at backoff.go:19, dead-letter at delivery.go:77, persistence via 0043_delivery_retry.sql."
+    },
+    {
+      "lens": "correctness",
+      "findings": [
+        {
+          "file": "internal/webhooks/backoff.go",
+          "line": 19,
+          "severity": "unknown",
+          "quote": "rand.Float64()",
+          "what": "Jitter uses the global math/rand source, which may be unseeded and identical across pods",
+          "fix": "Seed per process or use math/rand/v2"
+        },
+        {
+          "file": "internal/webhooks/worker.go",
+          "line": 41,
+          "severity": "unknown",
+          "quote": "now := time.Now()",
+          "what": "Scheduler reads time.Now directly, which may make the fake-clock tests flaky",
+          "fix": "Inject the clock"
+        },
+        {
+          "file": "internal/webhooks/delivery.go",
+          "line": 80,
+          "severity": "minor",
+          "quote": "d.State = StateDeadLetter",
+          "what": "Dead-letter transition emits no metric, so nobody is alerted",
+          "fix": "Increment webhook_dead_letter_total"
+        }
+      ],
+      "coverage_notes": "Walked null, empty, duplicate and concurrent inputs through every changed function and every caller of a changed signature."
+    }
+  ],
+  "judge": {
+    "pass": true,
+    "scores": {
+      "criteria_met": 0.95,
+      "correctness": 0.91,
+      "fits_codebase": 0.9,
+      "simplicity": 0.89,
+      "test_value": 0.85
+    },
+    "must_fix": [],
+    "deferred": [
+      {
+        "what": "Dead-letter transition emits no metric, so nobody is alerted",
+        "why": "Alerting belongs with the on-call runbook change; noted in the PR"
+      },
+      {
+        "what": "Magic number 8 for the attempt limit",
+        "why": "Used once; a constant is nicer but changes nothing"
+      }
+    ],
+    "dropped": [
+      {
+        "what": "Jitter uses the global math/rand source, which may be unseeded",
+        "why": "Factually wrong on Go 1.24: the global source is seeded randomly at startup"
+      },
+      {
+        "what": "Scheduler reads time.Now directly, may make fake-clock tests flaky",
+        "why": "Factually wrong: worker.go:41 is the clock.Clock wrapper; the reviewer read the old constructor"
+      }
+    ],
+    "recheck_lenses": [],
+    "rationale": "Sound change that meets every criterion. Both unknown findings are refuted by the code itself, so they are dropped with the line that refutes them."
+  },
+  "fixes": [],
+  "verify": {
+    "evidence_dir": "/home/dev/.shipit/runs/20261112-143010/verify/",
+    "passed": true,
+    "doctor_ok": true,
+    "verdicts": [
+      {
+        "criterion": "A failed webhook delivery is retried with exponential backoff starting at 30 s and capped at 1 h",
+        "verdict": "proven",
+        "evidence_file": "verify/schedule.csv",
+        "observed": "Delays for attempts 1-8 stayed within [0, 30s*2^n] and never exceeded 1h"
+      },
+      {
+        "criterion": "Each retry delay includes full jitter so deliveries to one endpoint do not synchronize",
+        "verdict": "proven",
+        "evidence_file": "verify/jitter.txt",
+        "observed": "200 deliveries to one endpoint spread across 28 distinct seconds"
+      },
+      {
+        "criterion": "After the 8th failed attempt the delivery moves to the dead-letter state and is not retried",
+        "verdict": "proven",
+        "evidence_file": "verify/dead-letter.txt",
+        "observed": "After 8 failures the row read state=dead_letter and the worker skipped it"
+      },
+      {
+        "criterion": "Attempt count and next_attempt_at survive a service restart",
+        "verdict": "proven",
+        "evidence_file": "verify/restart.txt",
+        "observed": "Restarted the worker mid-schedule; attempt_count resumed at 4"
+      }
+    ],
+    "notes": "Pointed deliveries at a local endpoint that returns 503."
+  },
+  "scores": {
+    "criteria_met": 0.95,
+    "correctness": 0.91,
+    "fits_codebase": 0.9,
+    "simplicity": 0.89,
+    "test_value": 0.85
+  },
+  "verify_fix_concerns": []
+}

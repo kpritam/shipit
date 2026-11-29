@@ -1,0 +1,14 @@
+{
+  "axis": "surface",
+  "files": [
+    {
+      "path": "crates/indexer/src/reindex.rs",
+      "why": "Swaps aliases at the end of a reindex"
+    }
+  ],
+  "entrypoints": [
+    "indexer reindex"
+  ],
+  "tests": [],
+  "gaps": []
+}

@@ -1,0 +1,15 @@
+{
+  "status": "success",
+  "changed_files": [
+    "internal/api/middleware.go",
+    "internal/api/refunds.go",
+    "internal/api/routes.go",
+    "api/openapi.yaml",
+    "internal/api/refunds_test.go"
+  ],
+  "diff_summary": "Added the Idempotent middleware on POST /v1/refunds: replays a stored response on a hit, returns 422 idempotency_key_reused on a body mismatch, and documents both in openapi.yaml.",
+  "commit_message": "Added the Idempotent middleware on POST /v1/refunds: replays a stored response on a hit, returns 422 idempotency_key_reused on a body mismatch, and documents both in openapi",
+  "interfaces_produced": [],
+  "deviations": [],
+  "criteria_unmet": []
+}

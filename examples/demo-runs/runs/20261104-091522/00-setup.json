@@ -1,0 +1,10 @@
+{
+  "run_dir_ready": true,
+  "baseline_passed": true,
+  "baseline_failures": [],
+  "baseline_log": "/home/dev/.shipit/runs/20261104-091522/gates/00-baseline.log",
+  "size": "standard",
+  "size_reason": "New table, new middleware and a change to a public endpoint across two packages.",
+  "repo_notes": "Go 1.24 service. Handlers in internal/api, persistence in internal/store with sqlc. Migrations under db/migrations.",
+  "compile_scope_command": "go vet ./..."
+}

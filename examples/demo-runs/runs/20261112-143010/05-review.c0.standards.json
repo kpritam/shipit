@@ -1,0 +1,14 @@
+{
+  "lens": "standards",
+  "findings": [
+    {
+      "file": "internal/webhooks/delivery.go",
+      "line": 77,
+      "severity": "minor",
+      "quote": "if d.AttemptCount >= 8 {",
+      "what": "Magic number 8 for the attempt limit",
+      "fix": "Use a named maxDeliveryAttempts constant"
+    }
+  ],
+  "coverage_notes": "Read the newest patch, then the nearest existing file of each kind it touches. Checked naming, error wrapping, package layout and test structure against the repo's own conventions."
+}

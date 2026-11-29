@@ -1,0 +1,7 @@
+{
+  "pr_url": "https://github.com/acme/search-indexer/pull/342",
+  "branch": "shipit/batch-embedding-writes",
+  "base": "main",
+  "title": "Batch embedding writes to the vector store",
+  "commit_sha": "1447f71e56852f8fa10730b9312694df9115ee0c"
+}

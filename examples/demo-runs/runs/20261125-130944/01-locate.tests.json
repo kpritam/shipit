@@ -1,0 +1,14 @@
+{
+  "axis": "tests",
+  "files": [
+    {
+      "path": "crates/indexer/tests/tokenizer.rs",
+      "why": "Golden-token tests"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [
+    "crates/indexer/tests/tokenizer.rs"
+  ],
+  "gaps": []
+}

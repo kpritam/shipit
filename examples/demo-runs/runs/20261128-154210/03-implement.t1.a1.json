@@ -1,0 +1,11 @@
+{
+  "status": "success",
+  "changed_files": [
+    "crates/indexer/src/cli.rs"
+  ],
+  "diff_summary": "Fixed 'maxium' to 'maximum' in the --max-batch-size help text.",
+  "commit_message": "Fixed 'maxium' to 'maximum' in the --max-batch-size help text",
+  "interfaces_produced": [],
+  "deviations": [],
+  "criteria_unmet": []
+}

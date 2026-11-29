@@ -1,0 +1,14 @@
+{
+  "evidence_dir": "/home/dev/.shipit/runs/20261128-154210/verify/",
+  "passed": true,
+  "doctor_ok": true,
+  "verdicts": [
+    {
+      "criterion": "indexer --help shows 'maximum number of vectors per batch'",
+      "verdict": "proven",
+      "evidence_file": "verify/help.txt",
+      "observed": "--help output contains the corrected string"
+    }
+  ],
+  "notes": ""
+}

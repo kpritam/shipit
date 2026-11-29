@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "command": "make check",
+  "failures": [],
+  "total_failures": 0,
+  "log_path": "/home/dev/.shipit/runs/20261123-141205/gates/03-post-deslop.log",
+  "tree_fingerprint": "2a77f948f9577bfa80ddd3bdd4c473a8c430b9cb54083e994321b1ce302ef7cd"
+}

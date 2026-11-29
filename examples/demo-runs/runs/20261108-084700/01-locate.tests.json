@@ -1,0 +1,18 @@
+{
+  "axis": "tests",
+  "files": [
+    {
+      "path": "crates/indexer/tests/pipeline.rs",
+      "why": "Integration test with an in-memory store"
+    },
+    {
+      "path": "crates/bench/benches/index.rs",
+      "why": "Criterion bench"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [
+    "crates/indexer/tests/pipeline.rs"
+  ],
+  "gaps": []
+}

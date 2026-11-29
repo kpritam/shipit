@@ -1,0 +1,32 @@
+{
+  "evidence_dir": "/home/dev/.shipit/runs/20261117-111840/verify/",
+  "passed": false,
+  "doctor_ok": true,
+  "verdicts": [
+    {
+      "criterion": "A warning dialog appears 120 seconds before the session expires",
+      "verdict": "refuted",
+      "evidence_file": "verify/warning-timing.txt",
+      "observed": "With a 180 s test session the dialog opened at 60 s remaining, not 120 s"
+    },
+    {
+      "criterion": "Choosing Stay signed in refreshes the session without a page reload",
+      "verdict": "proven",
+      "evidence_file": "verify/refresh.har",
+      "observed": "Stay signed in issued one POST /api/session/refresh; URL and form state unchanged"
+    },
+    {
+      "criterion": "If the user does nothing, they are signed out at expiry and sent to /login?reason=expired",
+      "verdict": "proven",
+      "evidence_file": "verify/expired.png",
+      "observed": "Idle until expiry landed on /login?reason=expired with the banner"
+    },
+    {
+      "criterion": "The countdown is announced to screen readers once, not every second",
+      "verdict": "proven",
+      "evidence_file": "verify/sr-transcript.txt",
+      "observed": "VoiceOver transcript shows one announcement"
+    }
+  ],
+  "notes": "The server returns expires_in in seconds; session.ts treats it as minutes-since-issue when the issued_at header is present."
+}

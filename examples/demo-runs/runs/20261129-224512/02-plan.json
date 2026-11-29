@@ -1,0 +1,51 @@
+{
+  "summary": "Add a global shortcut hook and roving selection inside the palette.",
+  "pr_summary": "The command palette now opens with Cmd+K or Ctrl+K and is fully keyboard driven.",
+  "commit_subject": "Add keyboard shortcuts to the command palette",
+  "acceptance_criteria": [
+    "Cmd+K (Ctrl+K on Windows and Linux) opens the command palette from any page",
+    "Arrow keys move the selection and Enter runs the selected command",
+    "Shortcuts are ignored while focus is in a text input"
+  ],
+  "must_not_change": [
+    "Mouse behaviour of the palette"
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Add a useHotkey hook that skips text inputs",
+      "files": [
+        "src/lib/useHotkey.ts",
+        "src/lib/useHotkey.test.ts"
+      ],
+      "steps": [],
+      "verification": "npm test -- useHotkey",
+      "consumes": [],
+      "produces": [
+        "useHotkey"
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Keyboard navigation inside the palette",
+      "files": [
+        "src/features/palette/CommandPalette.tsx"
+      ],
+      "steps": [],
+      "verification": "npm test -- palette",
+      "consumes": [
+        "useHotkey"
+      ],
+      "produces": []
+    }
+  ],
+  "seams": [],
+  "test_plan": [
+    "Hook unit tests",
+    "Palette component tests"
+  ],
+  "decisions": [],
+  "open_questions": [],
+  "standards_skills": [],
+  "notes": ""
+}

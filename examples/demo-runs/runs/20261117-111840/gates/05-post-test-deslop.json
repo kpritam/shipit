@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "command": "npm run check",
+  "failures": [],
+  "total_failures": 0,
+  "log_path": "/home/dev/.shipit/runs/20261117-111840/gates/05-post-test-deslop.log",
+  "tree_fingerprint": "28d4ae31b276fc3a3862f40eb16137ece855e59216ae9d687cce6c5440971181"
+}

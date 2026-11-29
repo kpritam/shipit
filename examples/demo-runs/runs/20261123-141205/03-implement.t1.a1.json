@@ -1,0 +1,14 @@
+{
+  "status": "success",
+  "changed_files": [
+    "internal/ratelimit/limiter.go",
+    "internal/ratelimit/limiter_test.go"
+  ],
+  "diff_summary": "Added a sliding-window limiter on Redis sorted sets.",
+  "commit_message": "Added a sliding-window limiter on Redis sorted sets",
+  "interfaces_produced": [
+    "ratelimit.Limiter.Allow(ctx, key string, limit int) (bool, time.Duration, error)"
+  ],
+  "deviations": [],
+  "criteria_unmet": []
+}

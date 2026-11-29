@@ -1,0 +1,7 @@
+{
+  "pr_url": "https://github.com/acme/payments-api/pull/219",
+  "branch": "shipit/webhook-retry-backoff",
+  "base": "main",
+  "title": "Retry webhook deliveries with capped exponential backoff",
+  "commit_sha": "15a2955cb5598e9a0daf53a56150c33ee24dec02"
+}

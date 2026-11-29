@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "command": "cargo test --workspace",
+  "failures": [],
+  "total_failures": 0,
+  "log_path": "/home/dev/.shipit/runs/20261125-130944/gates/02-implement-t2-a1.log",
+  "tree_fingerprint": "e9348cf6edc433a1e79b1d07fc542b5896672606e42b3a741a6e4b9fc03b46cb"
+}

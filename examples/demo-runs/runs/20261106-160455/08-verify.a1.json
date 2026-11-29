@@ -1,0 +1,26 @@
+{
+  "evidence_dir": "/home/dev/.shipit/runs/20261106-160455/verify/",
+  "passed": true,
+  "doctor_ok": true,
+  "verdicts": [
+    {
+      "criterion": "The invoices table has an Export CSV button that downloads the rows matching the current filters",
+      "verdict": "proven",
+      "evidence_file": "verify/export.csv",
+      "observed": "Filtered to status=overdue; the CSV held the same 37 rows"
+    },
+    {
+      "criterion": "Amounts are exported in major units with two decimals and the invoice currency code",
+      "verdict": "proven",
+      "evidence_file": "verify/export.csv",
+      "observed": "1999 minor units exported as 19.99,EUR"
+    },
+    {
+      "criterion": "Exports over 10,000 rows show a message instead of freezing the tab",
+      "verdict": "proven",
+      "evidence_file": "verify/limit.png",
+      "observed": "With 12,000 mocked rows the button showed the limit message"
+    }
+  ],
+  "notes": "Drove the dev server with Playwright."
+}

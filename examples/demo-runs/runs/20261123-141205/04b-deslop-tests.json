@@ -1,0 +1,14 @@
+{
+  "removed": [],
+  "kept": [
+    {
+      "file": "internal/ratelimit/limiter_test.go",
+      "why": "Window-edge test is the only check of the boundary"
+    }
+  ],
+  "renamed": [],
+  "observations": [],
+  "tests_removed": 0,
+  "changed_files": [],
+  "gate_still_green": true
+}

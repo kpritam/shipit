@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "status": "blocked",
+  "run_id": "20261121-102233",
+  "task": "Reject refunds that exceed the remaining captured amount",
+  "repo": "/home/dev/src/acme/payments-api",
+  "base_sha": "7c257c460c9d80ccdcba128604067f6cac9eabfd",
+  "gate_command": "make check",
+  "stages": [
+    "setup",
+    "locate-symbols",
+    "locate-surface",
+    "locate-tests",
+    "locate",
+    "plan",
+    "implement-t1-a1",
+    "gate-implement-t1-a1",
+    "implement-t2-a1",
+    "gate-implement-t2-a1",
+    "implement-t2-a2",
+    "gate-implement-t2-a2",
+    "implement-t2-a3",
+    "gate-implement-t2-a3"
+  ],
+  "counts": {
+    "lenses_run": [],
+    "findings_total": 0,
+    "findings_by_severity": {
+      "blocker": 0,
+      "major": 0,
+      "minor": 0,
+      "unknown": 0
+    },
+    "findings_by_lens": {},
+    "must_fix": 0,
+    "deferred": 0,
+    "dropped": 0,
+    "fix_cycles": 0,
+    "slop_removed": 0,
+    "tests_removed": 0,
+    "tasks_implemented": 0,
+    "criteria_total": 3,
+    "criteria_proven": 0,
+    "gate_runs": 4,
+    "gates_failed": 3,
+    "implement_attempts": 4,
+    "fix_attempts": 0,
+    "verify_attempts": 0
+  },
+  "started_at": "2026-11-21T10:22:33Z",
+  "strong_model": "claude-opus-5-5",
+  "budget_total": null,
+  "stage_records": [
+    {
+      "stage": "setup",
+      "type": "setup",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": null
+    },
+    {
+      "stage": "locate-symbols",
+      "type": "locate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-locator"
+    },
+    {
+      "stage": "locate-surface",
+      "type": "locate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-locator"
+    },
+    {
+      "stage": "locate-tests",
+      "type": "locate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-locator"
+    },
+    {
+      "stage": "plan",
+      "type": "plan",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-planner"
+    },
+    {
+      "stage": "implement-t1-a1",
+      "type": "implement",
+      "model": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-implementer",
+      "task_id": "t1"
+    },
+    {
+      "stage": "gate-implement-t1-a1",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "implement-t2-a1",
+      "type": "implement",
+      "model": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-implementer",
+      "task_id": "t2"
+    },
+    {
+      "stage": "gate-implement-t2-a1",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": false
+    },
+    {
+      "stage": "implement-t2-a2",
+      "type": "implement",
+      "model": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-implementer",
+      "task_id": "t2"
+    },
+    {
+      "stage": "gate-implement-t2-a2",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": false
+    },
+    {
+      "stage": "implement-t2-a3",
+      "type": "implement",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-implementer",
+      "task_id": "t2"
+    },
+    {
+      "stage": "gate-implement-t2-a3",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": false
+    }
+  ],
+  "resumed_from": null,
+  "hydrated_stages": [],
+  "tokens_total": 2764102,
+  "reason": "gate red after task t2 (Return 422 refund_exceeds_capture from the API), 3 attempt(s) - stalled, identical failures twice",
+  "plan": {
+    "summary": "Check the requested amount against captured minus already-refunded in the service, and map the new error to 422 in the API.",
+    "pr_summary": "Refunds that would exceed the remaining captured amount are now rejected with 422 refund_exceeds_capture.",
+    "commit_subject": "Reject refunds exceeding the remaining captured amount",
+    "acceptance_criteria": [
+      "A refund whose amount exceeds the captured amount minus prior refunds is rejected with 422 refund_exceeds_capture",
+      "Partial refunds up to the remaining captured amount still succeed",
+      "openapi.yaml documents the new 422 response"
+    ],
+    "must_not_change": [
+      "Refund amounts are still stored in minor units"
+    ],
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Add the remaining-capture check in the refund service",
+        "files": [
+          "internal/refunds/service.go",
+          "internal/refunds/service_test.go"
+        ],
+        "steps": [
+          "Sum prior refunds in the same transaction",
+          "Return ErrExceedsCapture"
+        ],
+        "verification": "go test ./internal/refunds/...",
+        "consumes": [],
+        "produces": [
+          "refunds.ErrExceedsCapture"
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Return 422 refund_exceeds_capture from the API",
+        "files": [
+          "internal/api/refunds.go",
+          "api/openapi.yaml",
+          "internal/api/refunds_test.go"
+        ],
+        "steps": [
+          "Map ErrExceedsCapture to 422",
+          "Document the response"
+        ],
+        "verification": "go test ./internal/api/...",
+        "consumes": [
+          "refunds.ErrExceedsCapture"
+        ],
+        "produces": []
+      }
+    ],
+    "seams": [
+      {
+        "seam": "service error -> HTTP status",
+        "sides": [
+          "internal/refunds/service.go",
+          "internal/api/refunds.go"
+        ]
+      }
+    ],
+    "test_plan": [
+      "Service table test",
+      "Handler test for the 422",
+      "Contract test"
+    ],
+    "decisions": [],
+    "open_questions": [],
+    "standards_skills": [],
+    "notes": ""
+  },
+  "implParts": [
+    {
+      "task": "t1",
+      "status": "success",
+      "changed_files": [
+        "internal/refunds/service.go",
+        "internal/refunds/service_test.go"
+      ],
+      "diff_summary": "Summed prior refunds inside the CreateRefund transaction and returned ErrExceedsCapture when the request would exceed the captured amount.",
+      "commit_message": "Summed prior refunds inside the CreateRefund transaction and returned ErrExceedsCapture when the request would exceed the captured amount",
+      "interfaces_produced": [
+        "refunds.ErrExceedsCapture"
+      ],
+      "deviations": [],
+      "criteria_unmet": []
+    },
+    {
+      "task": "t2",
+      "status": "partial",
+      "changed_files": [
+        "api/openapi.yaml"
+      ],
+      "diff_summary": "Moved the 422 response under the operation, but the generated contract fixtures are checked in and were not regenerated.",
+      "commit_message": "Moved the 422 response under the operation, but the generated contract fixtures are checked in and were not regenerated",
+      "interfaces_produced": [],
+      "deviations": [
+        "Did not regenerate internal/api/testdata/contract.json; the generator needs a Docker image this environment cannot pull"
+      ],
+      "criteria_unmet": [
+        "openapi.yaml documents the new 422 response"
+      ]
+    }
+  ],
+  "gate": {
+    "passed": false,
+    "command": "make check",
+    "failures": [
+      {
+        "what": "contract test",
+        "file": "internal/api/contract_test.go",
+        "line": 58,
+        "message": "POST /v1/refunds returned 422, which openapi.yaml does not document for this operation",
+        "pre_existing": false
+      }
+    ],
+    "total_failures": 1,
+    "log_path": "/home/dev/.shipit/runs/20261121-102233/gates/04-implement-t2-a3.log",
+    "tree_fingerprint": "6b17281c15351a93af8031eb10d68928d4e34f0b39da670bb8c80faee02d2753"
+  },
+  "wip": {
+    "landed": true,
+    "branch": "shipit/wip/20261121-102233",
+    "pr_url": "https://github.com/acme/payments-api/pull/221"
+  }
+}

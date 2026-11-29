@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "status": "baseline_red",
+  "run_id": "20261126-093010",
+  "task": "Upgrade the protobuf runtime to 4.x and regenerate the ledger client",
+  "repo": "/home/dev/src/acme/payments-api",
+  "base_sha": "9097d10c73003f27843e09e6c9f19159e5e8b26b",
+  "gate_command": "make check",
+  "stages": [
+    "setup"
+  ],
+  "counts": {
+    "lenses_run": [],
+    "findings_total": 0,
+    "findings_by_severity": {
+      "blocker": 0,
+      "major": 0,
+      "minor": 0,
+      "unknown": 0
+    },
+    "findings_by_lens": {},
+    "must_fix": 0,
+    "deferred": 0,
+    "dropped": 0,
+    "fix_cycles": 0,
+    "slop_removed": 0,
+    "tests_removed": 0,
+    "tasks_implemented": 0,
+    "criteria_total": 0,
+    "criteria_proven": 0,
+    "gate_runs": 0,
+    "gates_failed": 0,
+    "implement_attempts": 0,
+    "fix_attempts": 0,
+    "verify_attempts": 0
+  },
+  "started_at": "2026-11-26T09:30:10Z",
+  "strong_model": "claude-opus-5-5",
+  "budget_total": null,
+  "stage_records": [
+    {
+      "stage": "setup",
+      "type": "setup",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": null
+    }
+  ],
+  "resumed_from": null,
+  "hydrated_stages": [],
+  "tokens_total": 148930,
+  "reason": "the repository did not pass its own gate before the run; nothing was changed",
+  "setup": {
+    "run_dir_ready": true,
+    "baseline_passed": false,
+    "baseline_failures": [
+      "internal/ledger/reconcile_test.go:211 TestReconcile_Midnight: expected 2 entries, got 1 (fails when the host clock is within 1 h of UTC midnight)"
+    ],
+    "baseline_log": "/home/dev/.shipit/runs/20261126-093010/gates/00-baseline.log",
+    "size": "standard",
+    "size_reason": "Dependency upgrade with regenerated code across three packages.",
+    "repo_notes": "Baseline must be green before ShipIt changes anything.",
+    "compile_scope_command": "go vet ./..."
+  }
+}

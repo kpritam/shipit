@@ -1,0 +1,15 @@
+{
+  "resolutions": [
+    {
+      "item": "Dialog opens at 60 s instead of 120 s",
+      "action": "fixed",
+      "detail": "session.ts now derives expiresAt from issued_at + expires_in * 1000 in every branch.",
+      "evidence": "session.ts:22-29; new unit test with issued_at present"
+    }
+  ],
+  "out_of_scope_observations": [],
+  "changed_files": [
+    "src/auth/session.ts",
+    "src/auth/AuthProvider.test.tsx"
+  ]
+}

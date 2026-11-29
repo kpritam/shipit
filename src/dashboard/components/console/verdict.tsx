@@ -3,18 +3,32 @@ import type { DerivedRun, Run } from "@/lib/derive";
 
 const VERDICT_TEXT: Record<Run["status"], string> = {
   pr_opened: "pr opened",
+  needs_review: "pr opened, needs review",
+  stopped_early: "checkpoint",
   needs_input: "needs input",
   in_progress: "in progress",
   blocked: "held",
+  pr_failed: "pr failed",
+  budget_exhausted: "out of budget",
+  crashed: "crashed",
   baseline_red: "held",
+  addressed: "addressed",
+  nothing_to_do: "nothing to do",
 };
 
 const VERDICT_CLS: Record<Run["status"], "ok" | "hold" | "hot" | undefined> = {
   pr_opened: "ok",
+  needs_review: "hold",
+  stopped_early: "hold",
   needs_input: "hold",
   in_progress: undefined,
   blocked: "hot",
+  pr_failed: "hot",
+  budget_exhausted: "hold",
+  crashed: "hot",
   baseline_red: "hot",
+  addressed: "ok",
+  nothing_to_do: "ok",
 };
 
 /** Ported from the prototype's `renderVerdict()`/`vd()`. Real-data guards

@@ -1,0 +1,16 @@
+{
+  "axis": "symbols",
+  "files": [
+    {
+      "path": "internal/cache/redis.go",
+      "why": "Existing Redis client and key helpers"
+    },
+    {
+      "path": "internal/merchants/settings.go",
+      "why": "merchant_settings accessors"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [],
+  "gaps": []
+}

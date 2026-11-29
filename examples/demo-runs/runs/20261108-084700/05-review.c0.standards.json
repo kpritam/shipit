@@ -1,0 +1,14 @@
+{
+  "lens": "standards",
+  "findings": [
+    {
+      "file": "crates/indexer/src/batch.rs",
+      "line": 44,
+      "severity": "minor",
+      "quote": ".unwrap()",
+      "what": "unwrap on a channel send in library code",
+      "fix": "Map to IndexerError::WriterClosed"
+    }
+  ],
+  "coverage_notes": "Read the newest patch, then the nearest existing file of each kind it touches. Checked naming, error wrapping, package layout and test structure against the repo's own conventions."
+}

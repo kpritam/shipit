@@ -1,0 +1,16 @@
+{
+  "status": "success",
+  "changed_files": [
+    "db/migrations/0042_idempotency_keys.sql",
+    "internal/idempotency/store.go",
+    "internal/idempotency/store_test.go",
+    "internal/sweeper/sweeper.go"
+  ],
+  "diff_summary": "Added the idempotency_keys table, a sqlc-backed Store with Lookup and Save, and registered the table with the nightly sweeper at a 24h TTL.",
+  "commit_message": "Added the idempotency_keys table, a sqlc-backed Store with Lookup and Save, and registered the table with the nightly sweeper at a 24h TTL",
+  "interfaces_produced": [
+    "idempotency.Store{Lookup(ctx, merchantID, key) (Record, bool, error); Save(ctx, Record) error}"
+  ],
+  "deviations": [],
+  "criteria_unmet": []
+}

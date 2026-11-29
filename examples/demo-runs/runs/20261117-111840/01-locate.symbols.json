@@ -1,0 +1,20 @@
+{
+  "axis": "symbols",
+  "files": [
+    {
+      "path": "src/auth/AuthProvider.tsx",
+      "why": "Owns the session and its expiry"
+    },
+    {
+      "path": "src/auth/session.ts",
+      "why": "Parses the session response"
+    }
+  ],
+  "entrypoints": [
+    "AuthProvider"
+  ],
+  "tests": [
+    "src/auth/AuthProvider.test.tsx"
+  ],
+  "gaps": []
+}

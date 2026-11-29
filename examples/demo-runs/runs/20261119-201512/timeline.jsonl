@@ -1,0 +1,7 @@
+{"stage":"setup","event":"completed","artifact":"00-setup.json","type":"setup","model":"claude-haiku-5-5","effort":"low","at":"2026-11-19T20:16:55Z"}
+{"stage":"locate-symbols","event":"completed","artifact":"01-locate.symbols.json","type":"locate","model":"claude-haiku-5-5","effort":"low","at":"2026-11-19T20:18:26Z"}
+{"stage":"locate-surface","event":"completed","artifact":"01-locate.surface.json","type":"locate","model":"claude-haiku-5-5","effort":"low","at":"2026-11-19T20:18:55Z"}
+{"stage":"locate-tests","event":"completed","artifact":"01-locate.tests.json","type":"locate","model":"claude-haiku-5-5","effort":"low","at":"2026-11-19T20:19:07Z"}
+{"stage":"plan","event":"completed","artifact":"02-plan.json","type":"plan","model":"claude-opus-5-5","effort":"xhigh","at":"2026-11-19T20:23:04Z"}
+{"stage":"manifest","event":"completed","artifact":"manifest.json","type":"archive","model":"claude-haiku-5-5","effort":"low","at":"2026-11-19T20:23:14Z"}
+{"stage":"archive","at":"2026-11-19T20:24:08Z"}

@@ -1,0 +1,15 @@
+{
+  "removed": [
+    {
+      "file": "src/features/invoices/ExportCsvButton.tsx",
+      "what": "useCallback around a handler passed to a native button",
+      "kind": "over-engineering"
+    }
+  ],
+  "left_alone": [],
+  "net_lines_delta": -4,
+  "changed_files": [
+    "src/features/invoices/ExportCsvButton.tsx"
+  ],
+  "behavior_preserved": true
+}

@@ -16,6 +16,12 @@ ShipIt runs a single task through a fixed multi-agent pipeline inside Claude Cod
 
 Every stage writes a JSON artifact to disk. A read-only dashboard turns those artifacts into a browsable trace of every run.
 
+<p align="center">
+  <img src=".github/assets/screenshots/run-console.png" alt="ShipIt run console: the pipeline graph of one run, with judge scores per cycle on the left, the stage timeline on the right and the judge, fix and re-review ledger below" width="900">
+</p>
+
+<p align="center"><sub>One run in the dashboard: a judge sent two must-fix items back, the fixer rejected one with evidence, and the re-review passed. More in <a href="#dashboard">Dashboard</a>.</sub></p>
+
 ## Why
 
 A single long agent session drifts. It forgets the plan, grades its own work, and says "done" without proof. ShipIt splits the job so that no stage checks its own output:
@@ -64,14 +70,25 @@ An interactive version of this diagram is in [`diagrams/shipit.pipeline.workflow
 
 ### Prerequisites
 
-- [Claude Code](https://claude.com/claude-code) with workflow support (the `Workflow` tool).
+- [Claude Code](https://claude.com/claude-code) with [dynamic workflows](https://code.claude.com/docs/en/workflows) (the `Workflow` tool). They are on for paid plans; on Pro, turn on the Dynamic workflows row in `/config`. Use v2.1.271 or later: older versions ignore the `omitClaudeMd` agent field, so two agents carry more context than they need.
 - `git`, and the [GitHub CLI](https://cli.github.com/) (`gh`) signed in, so the pipeline can open and update pull requests.
 - A repo with a build or test command ShipIt can use as its gate.
 - Node 20 or newer, only for the dashboard and the tests.
 
 ### Install
 
-ShipIt is plain files under `.claude/`. Copy them into the project you want to work on, or into your user directory to use them everywhere.
+Pick one of the two ways. Do not use both, or you get two `/shipit` commands.
+
+**As a plugin (recommended).** This repo is its own plugin marketplace. In Claude Code:
+
+```text
+/plugin marketplace add kpritam/shipit
+/plugin install shipit@shipit
+```
+
+On Claude Code v2.1.275 or later, `/plugin install shipit --marketplace kpritam/shipit` does both in one step. Updates arrive through `/plugin`. The plugin's commands are `/shipit:shipit` and `/shipit:shipit-followup`; the bare `/shipit` and `/shipit-followup` also work unless another command has the same name. Claude Code scopes the plugin's agents and workflows by its name (`shipit:shipit-gate`, `shipit:task-pipeline`), and the skills detect this and pass the prefix to the workflow.
+
+**As plain files.** ShipIt is also plain files under `.claude/`. Copy them into the project you want to work on, or into your user directory to use them everywhere.
 
 ```bash
 git clone https://github.com/kpritam/shipit.git
@@ -87,7 +104,7 @@ mkdir -p "$TARGET"
 cp -R .claude/agents .claude/skills .claude/workflows "$TARGET"/
 ```
 
-The skill looks for the workflow in the project's `.claude/` first, then in `~/.claude/`.
+Copy the whole `agents/` directory: the workflows name every agent in it, including `shipit-recorder`, which writes the run artifacts. The skill uses the workflow that sits next to it first, then the project's `.claude/`, then `~/.claude/`.
 
 ### Run
 
@@ -110,6 +127,7 @@ Flags:
 | `--from <stage>` | With `--resume`, restart from this stage. |
 | `--stop-after <stage>` | Stop after a stage so you can inspect its artifact. |
 | `--only <stage>` | Shorthand for `--from <stage> --stop-after <stage>`. |
+| `--strong-model <alias>` | Model for the plan, the judge's adjudication and the final escalated attempt. Default `opus`. See Configuration. |
 
 Stages are `setup`, `locate`, `plan`, `implement`, `deslop`, `review`, `judge`, `fix`, `verify`, `pr`.
 
@@ -121,7 +139,9 @@ The run ends with a status: `pr_opened`, `needs_review`, `stopped_early`, `needs
 /shipit-followup 42
 ```
 
-This reads every review thread on the pull request, applies the requested changes in one serialised pass, runs the gate, pushes, and replies. It takes `--gate` and `--since <iso-date>`. `watch-pr-comments.js` is the workflow behind it.
+This reads every review thread on the pull request, applies the requested changes in one serialised pass, runs the gate, pushes, and replies. It takes `--gate`, `--since <iso-date>` and `--strong-model`. `watch-pr-comments.js` is the workflow behind it.
+
+A run starts in the background. `/workflows` shows its phases and each agent's token use, and the result arrives when it finishes. If you pause or stop a run, ask Claude to relaunch it in the same session: the runtime returns the agents that already finished from its saved results. `--resume <run-id>` is ShipIt's own resume. It reads the run directory, so it also works in a new session.
 
 Both skills open or update public pull requests. They are marked `disable-model-invocation`, so only you can start them.
 
@@ -133,6 +153,54 @@ Both skills open or update public pull requests. They are marked `disable-model-
 | Gate command | `--gate` wins. Otherwise the skill reads the first task runner it finds: `justfile` (`just check`), `Makefile` (`make check`), `package.json` (`npm run check`), Gradle or Maven, `Cargo.toml`, `go.mod`. It confirms the target exists and never invents one. If nothing resolves, it asks. |
 | Standards review skill | Optional. If a `code-review-*` skill for your language is installed (in `.claude/skills`, `~/.claude/skills` or a plugin), the standards lens loads it. Without one, that lens reviews against conventions it reads from the repo. |
 | `jira-ticket` skill | Optional. If the task looks like a ticket key such as `PROJ-123`, ShipIt fetches it with a skill named `jira-ticket`. You supply that skill. Without it, pass the task as text. |
+| Strong model | `--strong-model` sets the model for the three adjudicating steps: writing the plan, the judge's first pass and any judge pass after the fixer pushed back, and the last attempt of a bounded loop. Default `opus`. [`fable`](https://code.claude.com/docs/en/model-config) is Claude Code's most capable alias; it costs more and is not on every provider. Every other stage keeps its own fixed tier. |
+| Model pinning | Stages use the aliases `haiku`, `sonnet` and `opus`, which follow the latest model. To pin a version, set `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` or `ANTHROPIC_DEFAULT_HAIKU_MODEL`. An `availableModels` allowlist that blocks a stage's model makes that stage run on a substitute. |
+| Prompt cache | Workflow agents keep their prompt cache for five minutes. A long run can set [`subagentPromptCacheTtl`](https://code.claude.com/docs/en/workflows#prompt-caching-in-a-fan-out) to `1h`; one-hour cache writes bill at a higher rate. |
+
+### Run without a terminal
+
+User-invoked skills work in [non-interactive mode](https://code.claude.com/docs/en/headless):
+
+```bash
+CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 \
+  claude -p '/shipit add rate limiting to the login endpoint' \
+  --allowedTools 'Workflow' --output-format json
+```
+
+- `claude -p` waits for background workflows, but by default it stops waiting after 10 idle minutes. A ShipIt run takes longer, so `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` removes the cap.
+- A `-p` run denies any tool call that would prompt. Allow `Workflow`, and allow what the agents run (your gate command, `git`, `gh`), with permission rules or `--permission-mode`.
+- `--output-format json` reports `total_cost_usd` and a per-model breakdown that includes the workflow's agents.
+
+## Observability
+
+Every run writes plain JSON under `$SHIPIT_ROOT/runs/<run-id>/`. Nothing in it is computed by a model.
+
+| File | What it holds |
+|---|---|
+| `manifest.json` | The rollup, written last. `status`, `counts` (findings, must-fix, fix cycles, criteria proven, and `gate_runs`, `gates_failed`, `implement_attempts`, `fix_attempts`, `verify_attempts`), `started_at`, `strong_model`, `budget_total`, `tokens_total`, and `stage_records`: one `{stage, type, model, effort, agent_type, task_id?, cycle?, ok?}` per stage. |
+| `timeline.jsonl` | One line per completed stage: `stage`, `at`, and on newer runs `event: "completed"`, `artifact`, `type`, `model`, `effort`, and `ok` where the stage has a verdict (gate and verify `passed`, judge `pass`). |
+| `nodes.jsonl` | A `started` line when each stage begins, then its identity and parent stages. Started-to-completed is that stage's wall time. |
+| `NN-<stage>.json`, `gates/`, `diff/`, `verify/` | Each stage's full result, gate logs, patches and verify evidence. |
+
+Retries are `implement_attempts - tasks_implemented`. Each new field is optional, so older runs still parse.
+
+### Tokens and cost per stage
+
+The workflow script cannot see what each agent spent, so ShipIt does not guess. Claude Code's [OpenTelemetry export](https://code.claude.com/docs/en/monitoring-usage) has the real numbers:
+
+```bash
+export CLAUDE_CODE_ENABLE_TELEMETRY=1
+export OTEL_LOGS_EXPORTER=otlp
+export OTEL_METRICS_EXPORTER=otlp
+export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
+export OTEL_LOG_TOOL_DETAILS=1   # keep shipit-* agent and workflow names instead of "custom"
+```
+
+- Each `claude_code.api_request` event carries `cost_usd`, `input_tokens`, `output_tokens`, `cache_read_tokens`, `duration_ms` and `model`.
+- Events from workflow agents also carry `workflow.run_id`, `workflow.name` (`task-pipeline`) and `agent.name` (the stage's agent, such as `shipit-judge`). Group by `workflow.run_id` and `agent.name` to get cost per stage for one run.
+- Metrics such as `claude_code.cost.usage` carry `agent.name` but never the workflow run id. Use the events for per-run analysis.
+- `OTEL_RESOURCE_ATTRIBUTES` adds your own tags, such as a team, to every metric and event.
 
 ## Run dashboard
 
@@ -150,16 +218,43 @@ Open the URL Next.js prints (usually http://localhost:3000). To use a different 
 SHIPIT_ROOT=/path/to/artifacts npm run dev
 ```
 
-It shows per-run stage traces, review lenses and judge verdicts, plus trends across runs. A missing artifact shows as "not recorded" rather than an empty or zero value. See [`PRODUCT.md`](PRODUCT.md) and [`DESIGN.md`](DESIGN.md) for the intent and the design system.
+It shows per-run stage traces, review lenses and judge verdicts, plus trends across runs, and it understands every run status both workflows write. A missing artifact shows as "not recorded" rather than an empty or zero value. See [`PRODUCT.md`](PRODUCT.md) and [`DESIGN.md`](DESIGN.md) for the intent and the design system.
+
+To try it without running the pipeline, point it at the demo data: 12 fictional runs across three made-up repos. See [`examples/README.md`](examples/README.md).
+
+```bash
+cd src/dashboard
+SHIPIT_ROOT="$(pwd)/../../examples/demo-runs" npm run dev
+```
+
+## Dashboard
+
+Every image below is the dashboard rendering the demo data in [`examples/`](examples/README.md).
+
+<p align="center">
+  <img src=".github/assets/screenshots/pipeline-graph.gif" alt="Animated pipeline graph: particles flow along the edges from setup through review, judge, fix, verify and the pull request" width="900">
+</p>
+<p align="center"><sub>The pipeline graph. Particles trace each stage into the stages it fed; parallel locate and review lenses share a row.</sub></p>
+
+| | |
+|---|---|
+| ![Run registry](.github/assets/screenshots/runs-overview.png) | ![Repo page](.github/assets/screenshots/repo-page.png) |
+| **Run registry.** Every run, grouped by repo, with outcome, duration, tokens, judge cycles and final scores. | **Repo page.** One repo's runs, with a link to its trends. |
+| ![Run console with fix cycles](.github/assets/screenshots/run-console-fix-cycles.png) | ![Run in flight](.github/assets/screenshots/run-console-in-flight.png) |
+| **Fix cycles.** Three judge cycles and a verify catch, with each must-fix item traced to what the fixer did. | **In flight.** Running stages pulse; stages not started yet show as dashed placeholders; missing values read "not recorded". |
+| ![Stage inspector](.github/assets/screenshots/stage-inspector-judge.png) | ![Trends](.github/assets/screenshots/trends.png) |
+| **Stage inspector.** A judge cycle's verdict, must-fix items with the lens that raised them, deferred and dropped findings. | **Trends.** Scores run against run, findings by severity and lens, the review loop, evidence integrity, phase timing and token spend. |
 
 ## Repo layout
 
 ```text
+.claude-plugin/  plugin.json and marketplace.json (the plugin install)
 .claude/
-  agents/        shipit-* subagents (locator, planner, implementer, reviewer, judge, ...)
+  agents/        shipit-* subagents (locator, planner, implementer, reviewer, judge, recorder, ...)
   skills/        /shipit and /shipit-followup
   workflows/     task-pipeline.js, watch-pr-comments.js
 src/dashboard/   read-only Next.js run dashboard
+examples/        demo run data for the dashboard, and its generator
 tests/           pipeline flow tests (node:test)
 diagrams/        interactive pipeline diagram
 docs/            design spec for the dashboard
@@ -174,6 +269,7 @@ Pipeline tests need no dependencies and spend no tokens. They stub the agents an
 
 ```bash
 node --test tests/
+claude plugin validate .
 ```
 
 Dashboard checks:
@@ -195,7 +291,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 Short version of the rules the pipeline follows:
 
-- Right-size the model to the stage. Haiku for mechanical work, Sonnet for generation, Opus for planning and judging.
+- Right-size the model to the stage. Haiku for mechanical work, Sonnet for generation, Opus (or `--strong-model`) for planning and judging.
 - Use structured output at every stage boundary.
 - Separate the agent that finds problems from the agent that decides which ones count.
 - Persist state to artifacts, not to prompts.

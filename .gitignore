@@ -1,5 +1,5 @@
 # Run output: every /shipit run writes artifacts here. Never commit them.
-runs/
+/runs/
 .agents/
 
 # Claude Code local state. Track only the pipeline's own agents, skills and workflows.

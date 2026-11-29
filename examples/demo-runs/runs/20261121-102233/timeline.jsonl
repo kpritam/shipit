@@ -1,0 +1,15 @@
+{"stage":"setup","event":"completed","artifact":"00-setup.json","type":"setup","model":"claude-haiku-5-5","effort":"low","at":"2026-11-21T10:24:03Z"}
+{"stage":"locate-symbols","event":"completed","artifact":"01-locate.symbols.json","type":"locate","model":"claude-haiku-5-5","effort":"low","at":"2026-11-21T10:25:37Z"}
+{"stage":"locate-surface","event":"completed","artifact":"01-locate.surface.json","type":"locate","model":"claude-haiku-5-5","effort":"low","at":"2026-11-21T10:25:57Z"}
+{"stage":"locate-tests","event":"completed","artifact":"01-locate.tests.json","type":"locate","model":"claude-haiku-5-5","effort":"low","at":"2026-11-21T10:26:12Z"}
+{"stage":"plan","event":"completed","artifact":"02-plan.json","type":"plan","model":"claude-opus-5-5","effort":"xhigh","at":"2026-11-21T10:34:11Z"}
+{"stage":"implement-t1-a1","event":"completed","artifact":"03-implement.t1.a1.json","type":"implement","model":"claude-sonnet-5-5","effort":"xhigh","at":"2026-11-21T10:43:49Z"}
+{"stage":"gate-implement-t1-a1","event":"completed","artifact":"gates/01-implement-t1-a1.json","type":"gate","model":"claude-haiku-5-5","effort":"low","ok":true,"at":"2026-11-21T10:45:28Z"}
+{"stage":"implement-t2-a1","event":"completed","artifact":"03-implement.t2.a1.json","type":"implement","model":"claude-sonnet-5-5","effort":"xhigh","at":"2026-11-21T10:57:48Z"}
+{"stage":"gate-implement-t2-a1","event":"completed","artifact":"gates/02-implement-t2-a1.json","type":"gate","model":"claude-haiku-5-5","effort":"low","ok":false,"at":"2026-11-21T10:59:11Z"}
+{"stage":"implement-t2-a2","event":"completed","artifact":"03-implement.t2.a2.json","type":"implement","model":"claude-sonnet-5-5","effort":"xhigh","at":"2026-11-21T11:04:29Z"}
+{"stage":"gate-implement-t2-a2","event":"completed","artifact":"gates/03-implement-t2-a2.json","type":"gate","model":"claude-haiku-5-5","effort":"low","ok":false,"at":"2026-11-21T11:07:09Z"}
+{"stage":"implement-t2-a3","event":"completed","artifact":"03-implement.t2.a3.json","type":"implement","model":"claude-opus-5-5","effort":"xhigh","at":"2026-11-21T11:13:13Z"}
+{"stage":"gate-implement-t2-a3","event":"completed","artifact":"gates/04-implement-t2-a3.json","type":"gate","model":"claude-haiku-5-5","effort":"low","ok":false,"at":"2026-11-21T11:15:08Z"}
+{"stage":"manifest","event":"completed","artifact":"manifest.json","type":"archive","model":"claude-haiku-5-5","effort":"low","at":"2026-11-21T11:15:18Z"}
+{"stage":"archive","at":"2026-11-21T11:16:17Z"}

@@ -1,7 +1,7 @@
 ---
 name: shipit-followup
 description: Address the review comments on a pull request - read every thread, decide what each one asks for, apply the code changes, push, and reply. Use when the user types /shipit-followup with a PR number.
-argument-hint: <pr-number | pr-url> [--gate "<command>"] [--since <iso-date>]
+argument-hint: <pr-number | pr-url> [--gate "<command>"] [--since <iso-date>] [--strong-model <alias>]
 disable-model-invocation: true
 allowed-tools: Bash(git:*), Bash(gh:*), Bash(date:*), Bash(mkdir:*), Read, Glob, Workflow
 ---
@@ -16,10 +16,12 @@ on purpose — it runs only when a human types `/shipit-followup`.
 ## Pre-resolved run context
 
 - run id: !`date +%Y%m%d-%H%M%S`
+- started at: !`date -u +%Y-%m-%dT%H:%M:%SZ`
 - repo root: !`git rev-parse --show-toplevel 2>/dev/null || pwd`
 - dirty files: !`git status --porcelain 2>/dev/null | wc -l | tr -d ' '`
 - shipit root: !`echo "${SHIPIT_ROOT:-$HOME/.shipit}"`
-- pipeline script: !`ls .claude/workflows/watch-pr-comments.js "$HOME/.claude/workflows/watch-pr-comments.js" 2>/dev/null | head -1 || echo '(not installed)'`
+- install: !`[ -n "${CLAUDE_PLUGIN_ROOT}" ] && echo plugin || echo copy`
+- pipeline script: !`p=$(for f in "${CLAUDE_SKILL_DIR}/../../workflows/watch-pr-comments.js" .claude/workflows/watch-pr-comments.js "$HOME/.claude/workflows/watch-pr-comments.js"; do [ -f "$f" ] && { echo "$f"; break; }; done); echo "${p:-(not installed)}"`
 
 ## Steps
 
@@ -36,9 +38,11 @@ on purpose — it runs only when a human types `/shipit-followup`.
    `build.gradle*`/`pom.xml` (`./gradlew check` / `./mvnw verify`), `Cargo.toml` (`cargo test`),
    `go.mod` (`go test ./...`). Never invent one.
 
-4. **Invoke the workflow.** Call `Workflow` with `name: "watch-pr-comments"` and `args` below. If the
-   name does not resolve, retry once with `scriptPath` set to the **pipeline script** path above. Never
-   fall back to an inline `script`.
+4. **Invoke the workflow.** Resolve the name from the **install** line exactly as `/shipit` does: as
+   a plugin, `name: "shipit:watch-pr-comments"` with `agentNamespace: "shipit:"`; as a copy,
+   `name: "watch-pr-comments"` with no `agentNamespace`. If the name does not resolve, retry once
+   with `scriptPath` set to the **pipeline script** path above. Never fall back to an inline `script`.
+   Pass `--strong-model` through as `strongModel`; it sets the triage model, `opus` by default.
 
    ```json
    {
@@ -47,13 +51,17 @@ on purpose — it runs only when a human types `/shipit-followup`.
      "runId": "<run id from above>",
      "runDir": "<shipit root>/runs/pr-<number>-<run id>",
      "gateCommand": "<resolved in step 3>",
-     "since": "<--since value, or omit>"
+     "since": "<--since value, or omit>",
+     "strongModel": "<--strong-model value, or omit>",
+     "agentNamespace": "<shipit: when installed as a plugin, else omit>",
+     "startedAt": "<started at from above>"
    }
    ```
 
-   Pass `prNumber` as a number, not a string.
+   Pass `prNumber` as a number, not a string. `Workflow` returns `status: "async_launched"` at once;
+   check its `error` field, then wait for the task-completion notification that carries the result.
 
-5. **Report the outcome.**
+5. **Report the outcome** from the completion notification.
 
    | status | what to tell the user |
    |---|---|

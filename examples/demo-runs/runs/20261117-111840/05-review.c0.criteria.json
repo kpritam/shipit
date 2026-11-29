@@ -1,0 +1,14 @@
+{
+  "lens": "criteria",
+  "findings": [
+    {
+      "file": "src/auth/SessionExpiryDialog.tsx",
+      "line": 44,
+      "severity": "blocker",
+      "quote": "<span aria-live=\"polite\">{left}s</span>",
+      "what": "The live region contains the ticking number, so screen readers announce every second - criterion 4 is unmet",
+      "fix": "Announce once on open; keep the visible countdown outside the live region"
+    }
+  ],
+  "coverage_notes": "Mapped each acceptance criterion and must-not-change invariant to the code that satisfies it, quoting the line."
+}

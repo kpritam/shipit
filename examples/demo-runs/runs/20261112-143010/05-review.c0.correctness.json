@@ -1,0 +1,30 @@
+{
+  "lens": "correctness",
+  "findings": [
+    {
+      "file": "internal/webhooks/backoff.go",
+      "line": 19,
+      "severity": "unknown",
+      "quote": "rand.Float64()",
+      "what": "Jitter uses the global math/rand source, which may be unseeded and identical across pods",
+      "fix": "Seed per process or use math/rand/v2"
+    },
+    {
+      "file": "internal/webhooks/worker.go",
+      "line": 41,
+      "severity": "unknown",
+      "quote": "now := time.Now()",
+      "what": "Scheduler reads time.Now directly, which may make the fake-clock tests flaky",
+      "fix": "Inject the clock"
+    },
+    {
+      "file": "internal/webhooks/delivery.go",
+      "line": 80,
+      "severity": "minor",
+      "quote": "d.State = StateDeadLetter",
+      "what": "Dead-letter transition emits no metric, so nobody is alerted",
+      "fix": "Increment webhook_dead_letter_total"
+    }
+  ],
+  "coverage_notes": "Walked null, empty, duplicate and concurrent inputs through every changed function and every caller of a changed signature."
+}

@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "scores": {
+    "criteria_met": 1,
+    "correctness": 1,
+    "fits_codebase": 1,
+    "simplicity": 1,
+    "test_value": 0.7
+  },
+  "must_fix": [],
+  "deferred": [],
+  "dropped": [],
+  "recheck_lenses": [],
+  "rationale": "One-word fix, nothing to weigh."
+}

@@ -1,0 +1,26 @@
+{
+  "evidence_dir": "/home/dev/.shipit/runs/20261108-084700/verify/",
+  "passed": true,
+  "doctor_ok": true,
+  "verdicts": [
+    {
+      "criterion": "Embedding writes are flushed in batches of up to 256 vectors or every 200 ms, whichever comes first",
+      "verdict": "proven",
+      "evidence_file": "verify/flush-trace.txt",
+      "observed": "Store saw 39 upserts of <=256 for 10,000 docs; the tail flushed at 200 ms"
+    },
+    {
+      "criterion": "A crash between flushes loses no acknowledged documents",
+      "verdict": "proven",
+      "evidence_file": "verify/crash.txt",
+      "observed": "Killed the indexer mid-batch; every acknowledged doc was present after restart"
+    },
+    {
+      "criterion": "Indexing throughput on the bench corpus improves by at least 2x",
+      "verdict": "proven",
+      "evidence_file": "verify/bench.txt",
+      "observed": "Bench: 1,840 docs/s before, 4,410 docs/s after (2.4x)"
+    }
+  ],
+  "notes": "Ran against the local Qdrant container."
+}

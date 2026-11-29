@@ -1,0 +1,14 @@
+{
+  "lens": "standards",
+  "findings": [
+    {
+      "file": "src/lib/useHotkey.ts",
+      "line": 8,
+      "severity": "minor",
+      "quote": "navigator.platform",
+      "what": "navigator.platform is deprecated",
+      "fix": "Use navigator.userAgentData with a fallback"
+    }
+  ],
+  "coverage_notes": "Read the newest patch, then the nearest existing file of each kind it touches. Checked naming, error wrapping, package layout and test structure against the repo's own conventions."
+}

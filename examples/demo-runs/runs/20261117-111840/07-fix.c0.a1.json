@@ -1,0 +1,28 @@
+{
+  "resolutions": [
+    {
+      "item": "Announce the warning once",
+      "action": "fixed",
+      "detail": "Live region now announces 'Your session expires in 2 minutes' once on open.",
+      "evidence": "SessionExpiryDialog.tsx:40-52"
+    },
+    {
+      "item": "Serialize refreshes across tabs",
+      "action": "fixed",
+      "detail": "Added a BroadcastChannel-backed lock.",
+      "evidence": "src/auth/refreshLock.ts"
+    },
+    {
+      "item": "Clamp the warning time",
+      "action": "fixed",
+      "detail": "Math.max(0, ...) and skip when already inside the window.",
+      "evidence": "SessionExpiryDialog.tsx:27"
+    }
+  ],
+  "out_of_scope_observations": [],
+  "changed_files": [
+    "src/auth/SessionExpiryDialog.tsx",
+    "src/auth/AuthProvider.tsx",
+    "src/auth/refreshLock.ts"
+  ]
+}

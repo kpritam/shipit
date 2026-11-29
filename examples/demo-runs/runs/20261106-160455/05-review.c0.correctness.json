@@ -1,0 +1,14 @@
+{
+  "lens": "correctness",
+  "findings": [
+    {
+      "file": "src/lib/csv.ts",
+      "line": 22,
+      "severity": "minor",
+      "quote": "String(v)",
+      "what": "Values starting with = are exported raw, a CSV injection vector in spreadsheet apps",
+      "fix": "Prefix a single quote on cells starting with = + - @"
+    }
+  ],
+  "coverage_notes": "Walked null, empty, duplicate and concurrent inputs through every changed function and every caller of a changed signature."
+}

@@ -1,0 +1,12 @@
+{
+  "axis": "surface",
+  "files": [
+    {
+      "path": "config/tokenizer.toml",
+      "why": "The file to watch"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [],
+  "gaps": []
+}

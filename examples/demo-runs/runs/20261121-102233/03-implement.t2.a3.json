@@ -1,0 +1,15 @@
+{
+  "status": "partial",
+  "changed_files": [
+    "api/openapi.yaml"
+  ],
+  "diff_summary": "Moved the 422 response under the operation, but the generated contract fixtures are checked in and were not regenerated.",
+  "commit_message": "Moved the 422 response under the operation, but the generated contract fixtures are checked in and were not regenerated",
+  "interfaces_produced": [],
+  "deviations": [
+    "Did not regenerate internal/api/testdata/contract.json; the generator needs a Docker image this environment cannot pull"
+  ],
+  "criteria_unmet": [
+    "openapi.yaml documents the new 422 response"
+  ]
+}

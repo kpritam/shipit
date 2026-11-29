@@ -1,0 +1,12 @@
+{
+  "run_dir_ready": true,
+  "baseline_passed": false,
+  "baseline_failures": [
+    "internal/ledger/reconcile_test.go:211 TestReconcile_Midnight: expected 2 entries, got 1 (fails when the host clock is within 1 h of UTC midnight)"
+  ],
+  "baseline_log": "/home/dev/.shipit/runs/20261126-093010/gates/00-baseline.log",
+  "size": "standard",
+  "size_reason": "Dependency upgrade with regenerated code across three packages.",
+  "repo_notes": "Baseline must be green before ShipIt changes anything.",
+  "compile_scope_command": "go vet ./..."
+}

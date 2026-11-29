@@ -76,9 +76,14 @@ const PUBLISH = obj({
  * Inputs
  * ------------------------------------------------------------------ */
 const a = args ?? {}
-const { prNumber, repoPath, runDir, runId, gateCommand, since = null } = a
+const { prNumber, repoPath, runDir, runId, gateCommand, since = null, agentNamespace = '', strongModel = 'opus', startedAt = null } = a
 const missingArgs = ['prNumber', 'repoPath', 'runDir', 'gateCommand'].filter(k => !a[k])
 if (missingArgs.length) return { status: 'invalid_args', missing: missingArgs }
+/* Same contract as task-pipeline.js: '' for a .claude/ copy, 'shipit:' when
+ * installed as a plugin, whose agent definitions are scoped by plugin name. */
+if (agentNamespace && !/^[A-Za-z0-9._-]+:$/.test(agentNamespace)) return { status: 'invalid_args', reason: `agentNamespace '${agentNamespace}' must look like 'shipit:' or be empty` }
+if (typeof strongModel !== 'string' || !strongModel) return { status: 'invalid_args', reason: 'strongModel must be a model alias or id, such as opus or fable' }
+const AT = name => `${agentNamespace}${name}`
 
 const MAX_FIX_ATTEMPTS = 2
 
@@ -134,6 +139,22 @@ const isDead = v => !v || v.__dead
  * had here: every one of this file's four stages asked the SAME agent that
  * had just answered a schema-forced question to also retype that answer
  * into a heredoc, competing with whatever it already treated as "done". */
+/* Ported from task-pipeline.js: everything but `at` is built here, so the
+ * timeline line is self-describing without asking an agent to compose it. */
+const outcomeOf = value => (typeof value?.passed === 'boolean' ? value.passed : typeof value?.pass === 'boolean' ? value.pass : undefined)
+function timelineLine(stage, path, value, nodeMeta) {
+  const ok = outcomeOf(value)
+  const fields = {
+    stage, event: 'completed', artifact: path,
+    ...(nodeMeta?.type ? { type: nodeMeta.type } : {}),
+    ...(nodeMeta?.model ? { model: nodeMeta.model } : {}),
+    ...(nodeMeta?.effort ? { effort: nodeMeta.effort } : {}),
+    ...(ok === undefined ? {} : { ok }),
+  }
+  const prefix = JSON.stringify(fields).slice(0, -1).replace(/'/g, '')
+  return `printf '%s,"at":"%s"}\\n' '${prefix}' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> ${runDir}/timeline.jsonl\n`
+}
+
 async function persist(path, stage, value, phaseName, nodeMeta) {
   if (value == null) return false
   const dest = `${runDir}/${path}`
@@ -141,14 +162,14 @@ async function persist(path, stage, value, phaseName, nodeMeta) {
   const cmd = xml('command',
     `mkdir -p "$(dirname "${dest}")"\n` +
     `cat > ${dest} <<'SHIPIT_EOF'\n${JSON.stringify(value, null, 2)}\nSHIPIT_EOF\n` +
-    `printf '{"stage":"%s","at":"%s"}\\n' '${stage}' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> ${runDir}/timeline.jsonl\n` +
+    timelineLine(stage, path, value, nodeMeta) +
     (node ? `cat >> ${runDir}/nodes.jsonl <<'SHIPIT_NODE_EOF'\n${JSON.stringify(node)}\nSHIPIT_NODE_EOF\n` : ``) +
     `test -s ${dest} && echo PERSISTED || echo PERSIST_FAILED`) +
     xml('instruction',
       `Run the command above in exactly one Bash tool call, verbatim - it is already complete, there is ` +
       `nothing in it for you to compute, reformat, or fill in. Reply with the single word it prints.`)
   try {
-    const ack = await agent(cmd, { model: 'haiku', effort: 'low', label: `persist:${stage}`, phase: phaseName })
+    const ack = await agent(cmd, { agentType: AT('shipit-recorder'), model: 'haiku', effort: 'low', label: `persist:${stage}`, phase: phaseName })
     const ok = typeof ack === 'string' && ack.includes('PERSISTED')
     if (!ok) log(`⚠️ persist could not confirm ${path} written (stage ${stage})`)
     return ok
@@ -164,7 +185,8 @@ async function persist(path, stage, value, phaseName, nodeMeta) {
 async function finish(status, extra) {
   const rollup = {
     schema_version: 1, status, run_id: runId, pr: prNumber, repo: repoPath,
-    gate_command: gateCommand, stages: trace.map(t => t.stage), ...extra,
+    gate_command: gateCommand, stages: trace.map(t => t.stage),
+    started_at: startedAt, strong_model: strongModel, ...extra,
   }
   await persist('manifest.json', 'manifest', rollup, 'Publish')
   return { status, runId, runDir, ...extra }
@@ -220,7 +242,7 @@ log(`${actionableComments.length} unresolved comment(s) on #${prNumber}, branch 
  * a question into a code change.
  * ------------------------------------------------------------------ */
 phase('Triage')
-const TRIAGE_META = { type: 'plan', model: 'opus', effort: 'high', parentIds: ['collect'] }
+const TRIAGE_META = { type: 'plan', model: strongModel, effort: 'high', parentIds: ['collect'] }
 const triage = keep('triage', await agent(
   xml('comments', j(actionableComments)) +
   CONTEXT +
@@ -241,7 +263,7 @@ const triage = keep('triage', await agent(
     `so \`disagree\` needs the same standard of proof you would demand of them.\n\n` +
     `Every comment gets exactly one item and a \`reply\` that will be posted to its thread, so write each ` +
     `reply as a message to its author, not a note to yourself.`),
-  { model: 'opus', effort: 'high', schema: TRIAGE, label: 'triage', phase: 'Triage' },
+  { model: strongModel, effort: 'high', schema: TRIAGE, label: 'triage', phase: 'Triage' },
 ), TRIAGE_META)
 
 if (isDead(triage)) return await finish('blocked', { reason: 'triage stage returned no result' })
@@ -291,7 +313,7 @@ if (toChange.length) {
         `would rather be shown they were mistaken than have working code broken to satisfy them.\n\n` +
         `Do not commit, push, or touch the remote; a later stage does that. Then run \`${gateCommand}\`, ` +
         `redirected to ${runDir}/logs/address-a${attempt}.log as \`<working_efficiently>\` describes.`),
-      { agentType: 'shipit-fixer', model: 'sonnet', effort: 'xhigh', schema: FIX, label: fixId, phase: 'Address' },
+      { agentType: AT('shipit-fixer'), model: 'sonnet', effort: 'xhigh', schema: FIX, label: fixId, phase: 'Address' },
     ), fixMeta)
     if (isDead(fix)) return await finish('blocked', { reason: 'address stage returned no result', triage })
     await persist(`03-address.a${attempt}.json`, fixId, fix, 'Address', fixMeta)
@@ -307,7 +329,7 @@ if (toChange.length) {
         `Set \`passed\` from that exit code being zero. If it is zero you are done - do not read the log to ` +
         `confirm a pass. If it is not, grep the log for the tool's failure markers and read only the lines ` +
         `around them.`),
-      { agentType: 'shipit-gate', model: 'haiku', effort: 'low', schema: GATE, label: gateId, phase: 'Address' },
+      { agentType: AT('shipit-gate'), model: 'haiku', effort: 'low', schema: GATE, label: gateId, phase: 'Address' },
     )
     gateResult = keep(gateId, g ?? { passed: false, command: gateCommand, log_path: `${runDir}/gates/a${attempt}.log`, failures: [{ what: 'gate agent returned no result', message: 'treat as failed', pre_existing: false }] }, gateMeta)
     await persist(`gates/a${attempt}.json`, gateId, gateResult, 'Address', gateMeta)
@@ -358,7 +380,7 @@ const publish = keep('publish', await agent(
     `The replies were written by a stage that read the code; you have not. Do not reword, soften, expand, or ` +
     `add a signature. Report \`replies_posted\` as the number of API calls that actually succeeded, and list ` +
     `every failure with its exact error.`),
-  { agentType: 'shipit-pr', model: 'haiku', effort: 'low', schema: PUBLISH, label: 'publish', phase: 'Publish' },
+  { agentType: AT('shipit-pr'), model: 'haiku', effort: 'low', schema: PUBLISH, label: 'publish', phase: 'Publish' },
 ), PUBLISH_META)
 if (!isDead(publish)) await persist('04-publish.json', 'publish', publish, 'Publish', PUBLISH_META)
 

@@ -1,0 +1,13 @@
+{
+  "status": "success",
+  "changed_files": [
+    "crates/indexer/src/watcher.rs",
+    "crates/indexer/src/main.rs",
+    "crates/indexer/tests/tokenizer.rs"
+  ],
+  "diff_summary": "Added a debounced watcher that validates tokenizer.toml before swapping.",
+  "commit_message": "Added a debounced watcher that validates tokenizer",
+  "interfaces_produced": [],
+  "deviations": [],
+  "criteria_unmet": []
+}

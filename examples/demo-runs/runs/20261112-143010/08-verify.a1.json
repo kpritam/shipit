@@ -1,0 +1,32 @@
+{
+  "evidence_dir": "/home/dev/.shipit/runs/20261112-143010/verify/",
+  "passed": true,
+  "doctor_ok": true,
+  "verdicts": [
+    {
+      "criterion": "A failed webhook delivery is retried with exponential backoff starting at 30 s and capped at 1 h",
+      "verdict": "proven",
+      "evidence_file": "verify/schedule.csv",
+      "observed": "Delays for attempts 1-8 stayed within [0, 30s*2^n] and never exceeded 1h"
+    },
+    {
+      "criterion": "Each retry delay includes full jitter so deliveries to one endpoint do not synchronize",
+      "verdict": "proven",
+      "evidence_file": "verify/jitter.txt",
+      "observed": "200 deliveries to one endpoint spread across 28 distinct seconds"
+    },
+    {
+      "criterion": "After the 8th failed attempt the delivery moves to the dead-letter state and is not retried",
+      "verdict": "proven",
+      "evidence_file": "verify/dead-letter.txt",
+      "observed": "After 8 failures the row read state=dead_letter and the worker skipped it"
+    },
+    {
+      "criterion": "Attempt count and next_attempt_at survive a service restart",
+      "verdict": "proven",
+      "evidence_file": "verify/restart.txt",
+      "observed": "Restarted the worker mid-schedule; attempt_count resumed at 4"
+    }
+  ],
+  "notes": "Pointed deliveries at a local endpoint that returns 503."
+}

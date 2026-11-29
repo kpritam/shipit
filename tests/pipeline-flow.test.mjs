@@ -10,7 +10,10 @@
  *
  * Run: node tests/pipeline-flow.test.mjs
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import assert from 'node:assert/strict'
 
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
@@ -1298,6 +1301,185 @@ test('the follow-up path carries the same efficiency rules and persists the same
   for (const c of calls.filter(c => c.label.startsWith('persist:'))) {
     assert.match(c.prompt, /SHIPIT_EOF/, `${c.label} is not writing via the quoted heredoc`)
   }
+})
+
+
+/* --- plugin install, model choice, observability ------------------- */
+
+/* Installed as a plugin, Claude Code scopes every agent under the plugin name
+ * (`claude plugin validate .` lists them as `shipit:shipit-gate`, ...). A bare
+ * agentType would then name an agent that does not exist. */
+test('an agent namespace prefixes every named agent, in both scripts', async () => {
+  const runs = [
+    await drive(pipelineScript, { ...ARGS, agentNamespace: 'shipit:' }, [STANDARD_SETUP,
+      ['^open-pr$', { pr_url: 'u', branch: 'b', base: 'main' }]]),
+    await drive(watchScript, { ...WATCH_ARGS, agentNamespace: 'shipit:' }, [
+      CLEAN_CHECKOUT([{ id: '1', author: 'a', body: 'fix this', resolved: false }]),
+      ['^triage$', { items: [{ id: '1', kind: 'code_change', ask: 'x', change: 'y', reply: 'Done.' }], summary: 's' }],
+      ['^publish$', { pushed: true, commit_sha: 'ff', replies_posted: 1, failures: [] }],
+    ]),
+  ]
+  for (const { calls } of runs) {
+    const named = calls.filter(c => c.agentType)
+    assert.ok(named.length > 5)
+    for (const c of named) assert.match(c.agentType, /^shipit:shipit-[a-z-]+$/, `${c.label} ran ${c.agentType}`)
+  }
+  const { calls } = await drive(pipelineScript, ARGS, [STANDARD_SETUP, ['^open-pr$', { pr_url: 'u', branch: 'b', base: 'main' }]])
+  for (const c of calls.filter(c => c.agentType)) assert.match(c.agentType, /^shipit-[a-z-]+$/, 'a copy install keeps bare names')
+})
+
+test('a malformed agent namespace is rejected before anything runs', async () => {
+  for (const script of [pipelineScript, watchScript]) {
+    const base = script === pipelineScript ? ARGS : WATCH_ARGS
+    const { result, calls } = await drive(script, { ...base, agentNamespace: 'shipit' })
+    assert.equal(result.status, 'invalid_args')
+    assert.equal(calls.length, 0)
+  }
+})
+
+test('the strong model is configurable, and only the adjudicating stages move to it', async () => {
+  const kinds = ['NullPointerException', 'ArrayIndexOutOfBoundsException', 'ClassCastException']
+  let n = 0
+  const { calls, logs } = await drive(pipelineScript, { ...ARGS, strongModel: 'fable' }, [
+    STANDARD_SETUP,
+    ['^gate:implement', () => ({ passed: false, command: 'x', log_path: '/l', failures: [{ what: kinds[n++], message: 'boom' }] })],
+  ])
+  const by = l => calls.find(c => c.label === l)
+  assert.equal(by('plan').model, 'fable')
+  assert.equal(by('implement-t1-a3').model, 'fable')
+  assert.equal(by('implement-t1-a1').model, 'sonnet')
+  assert.equal(by('locate:symbols').model, 'haiku')
+  assert.ok(logs.some(l => /escalating to fable/.test(l)))
+  const judged = await drive(pipelineScript, { ...ARGS, strongModel: 'fable' }, [STANDARD_SETUP, ['^open-pr$', { pr_url: 'u', branch: 'b', base: 'main' }]])
+  assert.equal(judged.calls.find(c => c.label === 'judge-c0').model, 'fable')
+  const watched = await drive(watchScript, { ...WATCH_ARGS, strongModel: 'fable' }, [
+    CLEAN_CHECKOUT([{ id: '1', author: 'a', body: 'why?', resolved: false }]),
+  ])
+  assert.equal(watched.calls.find(c => c.label === 'triage').model, 'fable')
+})
+
+test('bookkeeping agents run on the narrow recorder definition, not a generic agent', async () => {
+  const { calls } = await drive(pipelineScript, { ...ARGS, resume: true }, [STANDARD_SETUP,
+    ['^open-pr$', { pr_url: 'u', branch: 'b', base: 'main' }]])
+  const bookkeeping = calls.filter(c => c.label.startsWith('persist:') || c.label === 'hydrate')
+  assert.ok(bookkeeping.length > 10)
+  for (const c of bookkeeping) assert.equal(c.agentType, 'shipit-recorder', `${c.label} ran as ${c.agentType}`)
+})
+
+/* Runs the exact shell a persist agent would be handed, in a temp run dir, so
+ * the timeline line is checked as the JSON a reader actually gets - not as a
+ * string that merely looks right. */
+const commandOf = prompt => /<command>\n([\s\S]*?)\n<\/command>/.exec(prompt)[1]
+function runPersistCommands(calls, dir) {
+  for (const c of calls.filter(c => c.label.startsWith('persist:'))) {
+    const out = execFileSync('bash', ['-c', commandOf(c.prompt)], { encoding: 'utf8' })
+    assert.match(out, /PERSISTED/, `${c.label} did not write its artifact`)
+  }
+  const lines = f => readFileSync(join(dir, f), 'utf8').trim().split('\n').map(l => JSON.parse(l))
+  return { timeline: lines('timeline.jsonl'), nodes: lines('nodes.jsonl'), manifest: JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) }
+}
+
+test('every timeline line is valid JSON carrying the stage, its artifact, model and verdict', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'shipit-test-'))
+  try {
+    const { calls } = await drive(pipelineScript, { ...ARGS, runDir: dir, startedAt: '2026-09-02T10:15:00Z' }, [STANDARD_SETUP,
+      ['^open-pr$', { pr_url: 'https://github.com/o/r/pull/42', branch: 'b', base: 'main' }]])
+    const { timeline, nodes } = runPersistCommands(calls, dir)
+    for (const t of timeline) {
+      assert.match(t.at, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/, `${t.stage} has no timestamp`)
+      assert.equal(t.event, 'completed')
+      assert.ok(t.artifact, `${t.stage} names no artifact`)
+    }
+    const gate = timeline.find(t => t.stage === 'gate-implement-t1-a1')
+    assert.deepEqual({ type: gate.type, model: gate.model, ok: gate.ok, artifact: gate.artifact },
+      { type: 'gate', model: 'haiku', ok: true, artifact: 'gates/01-implement-t1-a1.json' })
+    assert.equal(timeline.find(t => t.stage === 'judge-c0').ok, true)
+    assert.equal(timeline.find(t => t.stage === 'plan').model, 'opus')
+    assert.equal(timeline.find(t => t.stage === 'plan').ok, undefined, 'a stage with no verdict claims none')
+    assert.ok(nodes.some(n => n.id === 'plan' && n.type === 'plan'))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('the manifest records the start time, model choice, attempts, and one record per stage', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'shipit-test-'))
+  try {
+    const { calls } = await drive(pipelineScript, { ...ARGS, runDir: dir, startedAt: '2026-09-02T10:15:00Z' }, [
+      STANDARD_SETUP,
+      ['^gate:implement-t1-a1$', { passed: false, command: 'x', log_path: '/l', failures: [{ what: 'compile', message: 'boom' }] }],
+      ['^open-pr$', { pr_url: 'https://github.com/o/r/pull/42', branch: 'b', base: 'main' }],
+    ], { total: 5_000_000, spent: () => 0, remaining: () => 5_000_000 })
+    const { manifest: m } = runPersistCommands(calls, dir)
+    assert.equal(m.status, 'pr_opened')
+    assert.equal(m.started_at, '2026-09-02T10:15:00Z')
+    assert.equal(m.strong_model, 'opus')
+    assert.equal(m.budget_total, 5_000_000)
+    assert.deepEqual(
+      { g: m.counts.gate_runs, f: m.counts.gates_failed, i: m.counts.implement_attempts, v: m.counts.verify_attempts },
+      { g: 2, f: 1, i: 2, v: 1 })
+    const rec = id => m.stage_records.find(r => r.stage === id)
+    assert.deepEqual(rec('gate-implement-t1-a1'), { stage: 'gate-implement-t1-a1', type: 'gate', model: 'haiku', effort: 'low', agent_type: 'shipit-gate', ok: false })
+    assert.equal(rec('implement-t1-a1').task_id, 't1')
+    assert.equal(rec('judge-c0').cycle, 0)
+    assert.equal(rec('verify-a1').ok, true)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('an older caller that passes no start time still writes a valid manifest', async () => {
+  const { calls } = await drive(pipelineScript, ARGS, [STANDARD_SETUP, ['^open-pr$', { pr_url: 'u', branch: 'b', base: 'main' }]])
+  const m = JSON.parse(/<<'SHIPIT_EOF'\n([\s\S]*?)\nSHIPIT_EOF/.exec(calls.find(c => c.label === 'persist:manifest').prompt)[1])
+  assert.equal(m.started_at, null)
+  assert.equal(m.budget_total, null)
+  assert.equal(m.schema_version, 1)
+})
+
+/* --- install surface: agent files, plugin manifest ----------------- */
+
+const AGENTS_DIR = new URL('../.claude/agents/', import.meta.url)
+const agentFiles = readdirSync(AGENTS_DIR).filter(f => f.endsWith('.md'))
+const frontmatter = f => {
+  const m = /^---\n([\s\S]*?)\n---\n/.exec(readFileSync(new URL(f, AGENTS_DIR), 'utf8'))
+  return Object.fromEntries(m[1].split('\n').map(l => /^([A-Za-z]+):\s*(.*)$/.exec(l)).filter(Boolean).map(x => [x[1], x[2]]))
+}
+/* The fields the sub-agents docs list for a plugin agent. Anything else is
+ * ignored at load, or - permissionMode, hooks, mcpServers - ignored for plugin
+ * agents only, which would make the plugin and the .claude/ copy behave apart. */
+const PLUGIN_AGENT_FIELDS = new Set(['name', 'description', 'model', 'effort', 'maxTurns', 'autoCompactWindow', 'tools',
+  'disallowedTools', 'skills', 'memory', 'background', 'omitClaudeMd', 'isolation', 'color', 'experimental'])
+
+test('every agent a script names has a definition, and every definition loads the same as a plugin', () => {
+  const named = new Set()
+  for (const s of [pipelineScript, watchScript]) {
+    for (const m of s.raw.matchAll(/AT\('([a-z-]+)'\)|agentType: '([a-z-]+)'/g)) named.add(m[1] ?? m[2])
+  }
+  const defined = new Set(agentFiles.map(f => frontmatter(f).name))
+  for (const n of named) assert.ok(defined.has(n), `${n} is used but has no .claude/agents file`)
+  for (const f of agentFiles) {
+    const fm = frontmatter(f)
+    assert.equal(`${fm.name}.md`, f, `${f}: name does not match the file`)
+    for (const k of Object.keys(fm)) assert.ok(PLUGIN_AGENT_FIELDS.has(k), `${f}: \`${k}\` is not a plugin agent field`)
+    assert.match(fm.model, /^(haiku|sonnet|opus|fable|inherit)$/, `${f}: pin a model alias, not a dated id`)
+  }
+})
+
+test('the plugin manifest lists every agent and points at the same skills and workflows the copy install uses', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8'))
+  const listed = manifest.agents.map(p => p.replace('./.claude/agents/', '')).sort()
+  assert.deepEqual(listed, agentFiles.slice().sort(), 'plugin.json agents drifted from .claude/agents/')
+  assert.deepEqual(manifest.skills, ['./.claude/skills/'])
+  assert.equal(manifest.workflows, './.claude/workflows/')
+  const market = JSON.parse(readFileSync(new URL('../.claude-plugin/marketplace.json', import.meta.url), 'utf8'))
+  assert.equal(market.plugins[0].name, manifest.name)
+  assert.equal(market.plugins[0].source, './')
+})
+
+test('the gate agent is never told to tee, and cannot write files', () => {
+  const body = readFileSync(new URL('shipit-gate.md', AGENTS_DIR), 'utf8')
+  assert.doesNotMatch(body, /^\d\. Tee/m)
+  assert.doesNotMatch(frontmatter('shipit-gate.md').tools, /\bWrite\b/)
 })
 
 /* ------------------------------------------------------------------ */

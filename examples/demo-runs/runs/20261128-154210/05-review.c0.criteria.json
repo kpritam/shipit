@@ -1,0 +1,5 @@
+{
+  "lens": "criteria",
+  "findings": [],
+  "coverage_notes": "cli.rs:41 now reads 'maximum number of vectors per batch'."
+}

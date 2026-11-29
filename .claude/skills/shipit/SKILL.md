@@ -1,7 +1,7 @@
 ---
 name: shipit
 description: Run one task end to end through the Shipit pipeline - locate, plan, implement, deslop, review panel, judge, fix, verify, open PR. Use when the user types /shipit with a task description or ticket key.
-argument-hint: <task description or ticket key> [--plan <path>] [--spec <path>] [--gate "<command>"] [--resume <run-id>] [--from <stage>] [--stop-after <stage>] [--only <stage>]
+argument-hint: <task description or ticket key> [--plan <path>] [--spec <path>] [--gate "<command>"] [--resume <run-id>] [--from <stage>] [--stop-after <stage>] [--only <stage>] [--strong-model <alias>]
 disable-model-invocation: true
 allowed-tools: Bash(git:*), Bash(date:*), Bash(mkdir:*), Bash(just:*), Read, Glob, Skill, Workflow
 ---
@@ -16,12 +16,14 @@ when a human types `/shipit`.
 ## Pre-resolved run context
 
 - run id: !`date +%Y%m%d-%H%M%S`
+- started at: !`date -u +%Y-%m-%dT%H:%M:%SZ`
 - repo root: !`git rev-parse --show-toplevel 2>/dev/null || pwd`
 - current branch: !`git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '(not a git repo)'`
 - head sha: !`git rev-parse --short HEAD 2>/dev/null || echo none`
 - dirty files: !`git status --porcelain 2>/dev/null | wc -l | tr -d ' '`
 - shipit root: !`echo "${SHIPIT_ROOT:-$HOME/.shipit}"`
-- pipeline script: !`ls .claude/workflows/task-pipeline.js "$HOME/.claude/workflows/task-pipeline.js" 2>/dev/null | head -1 || echo '(not installed)'`
+- install: !`[ -n "${CLAUDE_PLUGIN_ROOT}" ] && echo plugin || echo copy`
+- pipeline script: !`p=$(for f in "${CLAUDE_SKILL_DIR}/../../workflows/task-pipeline.js" .claude/workflows/task-pipeline.js "$HOME/.claude/workflows/task-pipeline.js"; do [ -f "$f" ] && { echo "$f"; break; }; done); echo "${p:-(not installed)}"`
 - build files: !`ls justfile Makefile package.json build.gradle build.gradle.kts pom.xml Cargo.toml go.mod pyproject.toml 2>/dev/null | paste -sd' ' - || echo none`
 - review skills available: !`ls -d .claude/skills/code-review-* $HOME/.claude/skills/code-review-* $HOME/.claude/plugins/*/skills/code-review-* 2>/dev/null | sed 's|.*/||' | sort -u | paste -sd', ' - || echo none`
 
@@ -69,16 +71,23 @@ when a human types `/shipit`.
      `--resume` — the pipeline validates this itself and returns `invalid_args` if you omit it, but
      catching it here saves a round trip.
    - `--only <stage>`: shorthand for `--from <stage> --stop-after <stage>` — pass both.
+   - `--strong-model <alias>`: the model for the plan, the judge's adjudication, and the final
+     escalated attempt of a bounded loop. Pass it through as `strongModel`. Omit it to keep `opus`.
+     `fable` is the documented alias for Claude Code's most capable model; it costs more and is not
+     served by every provider, so use it only when the user asks.
 
    Without `--resume`, mint the run id and directory exactly as before (**run id**/**shipit root**
    above). `--from`/`--stop-after`/`--only` all work the same with or without `--resume` — `--stop-
    after` alone (no `--resume`) just runs a fresh checkpoint-and-stop, useful on its own to see the
    plan before committing to the rest of the run.
 
-6. **Invoke the workflow.** Call `Workflow` with `name: "task-pipeline"` and `args` below. If that
-   fails because the name does not resolve, retry once with `scriptPath` set to the **pipeline script**
-   path above and the same `args`. Never fall back to an inline `script` — an inline copy is a fork of
-   the pipeline that no test covers.
+6. **Invoke the workflow.** The **install** line above says how ShipIt is installed. As a plugin,
+   every name is scoped by the plugin: call `Workflow` with `name: "shipit:task-pipeline"` and pass
+   `agentNamespace: "shipit:"`, because the agents are `shipit:shipit-gate` and so on. As a copy
+   under `.claude/`, call it with `name: "task-pipeline"` and omit `agentNamespace`. If the name does
+   not resolve, retry once with `scriptPath` set to the **pipeline script** path above and the same
+   `args`. Never fall back to an inline `script` — an inline copy is a fork of the pipeline that no
+   test covers.
 
    ```json
    {
@@ -94,17 +103,28 @@ when a human types `/shipit`.
      "standardsSkill": "<resolved in step 2, or omit>",
      "resume": "<true if --resume was given, else omit>",
      "fromStage": "<resolved in step 5, or omit>",
-     "stopAfter": "<resolved in step 5, or omit>"
+     "stopAfter": "<resolved in step 5, or omit>",
+     "strongModel": "<resolved in step 5, or omit>",
+     "agentNamespace": "<shipit: when installed as a plugin, else omit>",
+     "startedAt": "<started at from above>"
    }
    ```
+
+   `Workflow` returns as soon as the run is accepted, with `status: "async_launched"`. Check its
+   `error` field first: a script that fails its syntax check comes back launched with `error` set and
+   never runs. Otherwise tell the user the run started, its `runDir`, and that `/workflows` shows its
+   progress, then wait for the task-completion notification that carries the pipeline's own result.
+   If the run is paused or stopped in this session, relaunch it with `resumeFromRunId` set to the
+   `runId` that `Workflow` returned: completed agents return their saved results. `--resume <run-id>`
+   is the other kind of resume — it reads ShipIt's own artifacts and works across sessions.
 
    With `planPath`, the Plan stage transcribes and conflict-scans that plan on sonnet instead of
    designing on opus. Without it, the pipeline writes its own plan — do not run
    `superpowers:writing-plans` yourself first to fill the gap; the pipeline's planner has the locator
    findings and emits the schema the rest of the run reads.
 
-7. **Report the outcome.** The workflow returns a `status`. Relay it plainly and point at
-   `<runDir>` for the full trace:
+7. **Report the outcome.** The completion notification carries the pipeline's `status`. Relay it
+   plainly and point at `<runDir>` for the full trace:
 
    | status | what to tell the user |
    |---|---|

@@ -1,0 +1,14 @@
+{
+  "removed": [],
+  "kept": [
+    {
+      "file": "crates/indexer/tests/pipeline.rs",
+      "why": "Crash test is the only proof of criterion 2"
+    }
+  ],
+  "renamed": [],
+  "observations": [],
+  "tests_removed": 0,
+  "changed_files": [],
+  "gate_still_green": true
+}

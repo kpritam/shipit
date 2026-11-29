@@ -1,0 +1,22 @@
+{
+  "axis": "surface",
+  "files": [
+    {
+      "path": "internal/api/routes.go",
+      "why": "POST /v1/refunds is registered here"
+    },
+    {
+      "path": "api/openapi.yaml",
+      "why": "contract tests assert every documented response"
+    }
+  ],
+  "entrypoints": [
+    "POST /v1/refunds"
+  ],
+  "tests": [
+    "internal/api/contract_test.go"
+  ],
+  "gaps": [
+    "No existing idempotency handling anywhere in the service"
+  ]
+}

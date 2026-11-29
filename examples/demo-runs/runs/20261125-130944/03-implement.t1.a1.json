@@ -1,0 +1,13 @@
+{
+  "status": "success",
+  "changed_files": [
+    "crates/indexer/src/tokenizer.rs",
+    "crates/indexer/src/pipeline.rs",
+    "Cargo.toml"
+  ],
+  "diff_summary": "Held the tokenizer in an ArcSwap; each batch loads it once at start.",
+  "commit_message": "Held the tokenizer in an ArcSwap; each batch loads it once at start",
+  "interfaces_produced": [],
+  "deviations": [],
+  "criteria_unmet": []
+}

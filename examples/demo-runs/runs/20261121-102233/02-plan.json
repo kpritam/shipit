@@ -1,0 +1,68 @@
+{
+  "summary": "Check the requested amount against captured minus already-refunded in the service, and map the new error to 422 in the API.",
+  "pr_summary": "Refunds that would exceed the remaining captured amount are now rejected with 422 refund_exceeds_capture.",
+  "commit_subject": "Reject refunds exceeding the remaining captured amount",
+  "acceptance_criteria": [
+    "A refund whose amount exceeds the captured amount minus prior refunds is rejected with 422 refund_exceeds_capture",
+    "Partial refunds up to the remaining captured amount still succeed",
+    "openapi.yaml documents the new 422 response"
+  ],
+  "must_not_change": [
+    "Refund amounts are still stored in minor units"
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Add the remaining-capture check in the refund service",
+      "files": [
+        "internal/refunds/service.go",
+        "internal/refunds/service_test.go"
+      ],
+      "steps": [
+        "Sum prior refunds in the same transaction",
+        "Return ErrExceedsCapture"
+      ],
+      "verification": "go test ./internal/refunds/...",
+      "consumes": [],
+      "produces": [
+        "refunds.ErrExceedsCapture"
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Return 422 refund_exceeds_capture from the API",
+      "files": [
+        "internal/api/refunds.go",
+        "api/openapi.yaml",
+        "internal/api/refunds_test.go"
+      ],
+      "steps": [
+        "Map ErrExceedsCapture to 422",
+        "Document the response"
+      ],
+      "verification": "go test ./internal/api/...",
+      "consumes": [
+        "refunds.ErrExceedsCapture"
+      ],
+      "produces": []
+    }
+  ],
+  "seams": [
+    {
+      "seam": "service error -> HTTP status",
+      "sides": [
+        "internal/refunds/service.go",
+        "internal/api/refunds.go"
+      ]
+    }
+  ],
+  "test_plan": [
+    "Service table test",
+    "Handler test for the 422",
+    "Contract test"
+  ],
+  "decisions": [],
+  "open_questions": [],
+  "standards_skills": [],
+  "notes": ""
+}

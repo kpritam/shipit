@@ -1,0 +1,5 @@
+{
+  "lens": "criteria",
+  "findings": [],
+  "coverage_notes": "Each criterion is met: schedule at backoff.go:14, jitter at backoff.go:19, dead-letter at delivery.go:77, persistence via 0043_delivery_retry.sql."
+}

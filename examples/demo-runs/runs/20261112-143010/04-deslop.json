@@ -1,0 +1,15 @@
+{
+  "removed": [
+    {
+      "file": "internal/webhooks/backoff.go",
+      "what": "Doc comment repeating the formula already in the code",
+      "kind": "comment"
+    }
+  ],
+  "left_alone": [],
+  "net_lines_delta": -3,
+  "changed_files": [
+    "internal/webhooks/backoff.go"
+  ],
+  "behavior_preserved": true
+}

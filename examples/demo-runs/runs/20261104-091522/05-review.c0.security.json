@@ -1,0 +1,22 @@
+{
+  "lens": "security",
+  "findings": [
+    {
+      "file": "internal/idempotency/store.go",
+      "line": 31,
+      "severity": "major",
+      "quote": "WHERE key = $1",
+      "what": "Key lookup is not scoped by merchant_id, so one merchant reusing another merchant's key receives that merchant's cached response",
+      "fix": "Add merchant_id to the WHERE clause and the primary key"
+    },
+    {
+      "file": "internal/idempotency/store.go",
+      "line": 40,
+      "severity": "unknown",
+      "quote": "response_body BYTEA NOT NULL",
+      "what": "Cached response bodies include the card last4 in plaintext; unclear whether this table is in PCI scope",
+      "fix": "Confirm scope, or store only the refund id and re-render"
+    }
+  ],
+  "coverage_notes": "Checked the new surface for authorization, input bounds, secrets in logs and data exposure in error bodies."
+}

@@ -1,0 +1,18 @@
+{
+  "axis": "symbols",
+  "files": [
+    {
+      "path": "crates/indexer/src/pipeline.rs",
+      "why": "Calls VectorStore::upsert once per document"
+    },
+    {
+      "path": "crates/vector-store/src/lib.rs",
+      "why": "VectorStore trait"
+    }
+  ],
+  "entrypoints": [
+    "Pipeline::run"
+  ],
+  "tests": [],
+  "gaps": []
+}

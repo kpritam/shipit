@@ -1,0 +1,20 @@
+{
+  "pass": true,
+  "scores": {
+    "criteria_met": 0.94,
+    "correctness": 0.9,
+    "fits_codebase": 0.87,
+    "simplicity": 0.82,
+    "test_value": 0.84
+  },
+  "must_fix": [],
+  "deferred": [
+    {
+      "what": "Expiry timestamp written to localStorage is readable by any script",
+      "why": "Not a secret, but worth removing; low risk"
+    }
+  ],
+  "dropped": [],
+  "recheck_lenses": [],
+  "rationale": "The leak fix landed as asked. Pass."
+}

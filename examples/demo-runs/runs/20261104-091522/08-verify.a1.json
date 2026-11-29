@@ -1,0 +1,32 @@
+{
+  "evidence_dir": "/home/dev/.shipit/runs/20261104-091522/verify/",
+  "passed": true,
+  "doctor_ok": true,
+  "verdicts": [
+    {
+      "criterion": "A repeated POST /v1/refunds with the same Idempotency-Key and body returns the original 201 response and creates no second refund",
+      "verdict": "proven",
+      "evidence_file": "verify/replay.txt",
+      "observed": "Second POST returned 201 with the same refund id re_8KQ2; SELECT count(*) on refunds stayed at 1"
+    },
+    {
+      "criterion": "The same Idempotency-Key with a different request body returns 422 with error code idempotency_key_reused",
+      "verdict": "proven",
+      "evidence_file": "verify/mismatch.txt",
+      "observed": "422 {\"error\":\"idempotency_key_reused\"} on a changed amount"
+    },
+    {
+      "criterion": "Idempotency keys expire after 24 hours and the nightly sweeper purges them",
+      "verdict": "proven",
+      "evidence_file": "verify/sweeper.txt",
+      "observed": "Sweeper dry-run listed the 25h-old key and kept the 23h-old one"
+    },
+    {
+      "criterion": "Requests without an Idempotency-Key header behave exactly as before",
+      "verdict": "proven",
+      "evidence_file": "verify/no-header.diff",
+      "observed": "No-header request produced a byte-identical response to main"
+    }
+  ],
+  "notes": "Drove the service with docker compose and curl; checked rows directly in Postgres."
+}

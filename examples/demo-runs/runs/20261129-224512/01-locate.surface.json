@@ -1,0 +1,12 @@
+{
+  "axis": "surface",
+  "files": [
+    {
+      "path": "src/App.tsx",
+      "why": "Where a global listener would mount"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [],
+  "gaps": []
+}

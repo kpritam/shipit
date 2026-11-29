@@ -1,0 +1,82 @@
+{
+  "summary": "Compute next_attempt_at from a capped exponential schedule with full jitter, persist it, and add a dead_letter terminal state.",
+  "pr_summary": "Failed webhook deliveries now retry on a capped exponential schedule with full jitter and move to dead_letter after the 8th attempt. Retry state is stored on the delivery row, so a restart does not reset it.",
+  "commit_subject": "Retry webhook deliveries with capped exponential backoff",
+  "acceptance_criteria": [
+    "A failed webhook delivery is retried with exponential backoff starting at 30 s and capped at 1 h",
+    "Each retry delay includes full jitter so deliveries to one endpoint do not synchronize",
+    "After the 8th failed attempt the delivery moves to the dead-letter state and is not retried",
+    "Attempt count and next_attempt_at survive a service restart"
+  ],
+  "must_not_change": [
+    "Delivery payload signing",
+    "The 5 s poll interval"
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Add a backoff schedule with full jitter",
+      "files": [
+        "internal/webhooks/backoff.go",
+        "internal/webhooks/backoff_test.go"
+      ],
+      "steps": [
+        "delay = rand(0, min(1h, 30s * 2^n))"
+      ],
+      "verification": "go test ./internal/webhooks/...",
+      "consumes": [],
+      "produces": [
+        "webhooks.NextDelay"
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Persist attempt_count and next_attempt_at",
+      "files": [
+        "db/migrations/0043_delivery_retry.sql",
+        "internal/webhooks/worker.go"
+      ],
+      "steps": [
+        "Add the columns",
+        "Pick deliveries where next_attempt_at <= now()"
+      ],
+      "verification": "go test ./internal/webhooks/...",
+      "consumes": [
+        "webhooks.NextDelay"
+      ],
+      "produces": []
+    },
+    {
+      "id": "t3",
+      "title": "Dead-letter after the 8th failed attempt",
+      "files": [
+        "internal/webhooks/delivery.go",
+        "internal/webhooks/delivery_test.go"
+      ],
+      "steps": [
+        "Add StateDeadLetter",
+        "Stop scheduling once attempt_count reaches 8"
+      ],
+      "verification": "go test ./internal/webhooks/...",
+      "consumes": [],
+      "produces": [
+        "webhooks.StateDeadLetter"
+      ]
+    }
+  ],
+  "seams": [],
+  "test_plan": [
+    "Table test of NextDelay bounds",
+    "Fake-clock worker test across 8 failures",
+    "Restart test that reloads state from Postgres"
+  ],
+  "decisions": [
+    {
+      "decision": "Full jitter rather than equal jitter",
+      "why": "Lower contention for many deliveries to one endpoint"
+    }
+  ],
+  "open_questions": [],
+  "standards_skills": [],
+  "notes": ""
+}

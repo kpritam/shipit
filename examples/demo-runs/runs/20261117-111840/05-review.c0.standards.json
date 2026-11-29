@@ -1,0 +1,14 @@
+{
+  "lens": "standards",
+  "findings": [
+    {
+      "file": "src/auth/SessionExpiryDialog.tsx",
+      "line": 31,
+      "severity": "minor",
+      "quote": "setInterval(() => setLeft(l => l - 1), 1000)",
+      "what": "Countdown keeps its own counter instead of deriving from expiresAt, so it drifts in background tabs",
+      "fix": "Derive remaining seconds from expiresAt - Date.now() each tick"
+    }
+  ],
+  "coverage_notes": "Read the newest patch, then the nearest existing file of each kind it touches. Checked naming, error wrapping, package layout and test structure against the repo's own conventions."
+}

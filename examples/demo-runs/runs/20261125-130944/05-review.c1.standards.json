@@ -1,0 +1,5 @@
+{
+  "lens": "standards",
+  "findings": [],
+  "coverage_notes": "Confirmed the debouncer wraps the watcher at watcher.rs:14."
+}

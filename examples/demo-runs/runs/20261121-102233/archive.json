@@ -1,0 +1,23 @@
+{
+  "manifest_path": "/home/dev/.shipit/runs/20261121-102233/manifest.json",
+  "artifacts_found": [
+    "00-setup.json",
+    "01-locate.surface.json",
+    "01-locate.symbols.json",
+    "01-locate.tests.json",
+    "02-plan.json",
+    "03-implement.t1.a1.json",
+    "03-implement.t2.a1.json",
+    "03-implement.t2.a2.json",
+    "03-implement.t2.a3.json",
+    "archive.json",
+    "gates/01-implement-t1-a1.json",
+    "gates/02-implement-t2-a1.json",
+    "gates/03-implement-t2-a2.json",
+    "gates/04-implement-t2-a3.json",
+    "manifest.json",
+    "nodes.jsonl",
+    "timeline.jsonl"
+  ],
+  "missing_artifacts": []
+}

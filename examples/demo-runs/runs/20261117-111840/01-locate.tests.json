@@ -1,0 +1,15 @@
+{
+  "axis": "tests",
+  "files": [
+    {
+      "path": "e2e/auth.spec.ts",
+      "why": "Playwright login flow"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [
+    "src/auth/AuthProvider.test.tsx",
+    "e2e/auth.spec.ts"
+  ],
+  "gaps": []
+}

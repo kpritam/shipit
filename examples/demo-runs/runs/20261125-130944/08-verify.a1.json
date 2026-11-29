@@ -1,0 +1,26 @@
+{
+  "evidence_dir": "/home/dev/.shipit/runs/20261125-130944/verify/",
+  "passed": true,
+  "doctor_ok": true,
+  "verdicts": [
+    {
+      "criterion": "Editing tokenizer.toml takes effect for new batches within 5 s without a restart",
+      "verdict": "proven",
+      "evidence_file": "verify/reload.txt",
+      "observed": "Changed lowercase=false; new batches used it after 1.2 s"
+    },
+    {
+      "criterion": "A malformed tokenizer.toml is rejected, logged, and the previous tokenizer stays active",
+      "verdict": "proven",
+      "evidence_file": "verify/malformed.txt",
+      "observed": "Broken TOML logged 'rejected tokenizer config' and tokens stayed unchanged"
+    },
+    {
+      "criterion": "In-flight batches finish with the tokenizer they started with",
+      "verdict": "proven",
+      "evidence_file": "verify/inflight.txt",
+      "observed": "Batch started before the swap produced old-tokenizer output"
+    }
+  ],
+  "notes": ""
+}

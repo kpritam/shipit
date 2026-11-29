@@ -73,11 +73,26 @@ function MiniMeters({ scores }: { scores: RegistryRunSummary["scores"] }) {
 
 const STATUS_LABEL: Record<RegistryRunSummary["status"], string> = {
   pr_opened: "pr opened",
+  needs_review: "needs review",
+  stopped_early: "stopped early",
   needs_input: "needs input",
   blocked: "blocked",
+  pr_failed: "pr failed",
+  budget_exhausted: "budget exhausted",
+  crashed: "crashed",
   baseline_red: "baseline red",
+  addressed: "addressed",
+  nothing_to_do: "nothing to do",
   in_progress: "in progress",
 };
+
+/** Statuses where the run ended on a failure it could not recover from. */
+const FAILED_STATUSES = new Set<RegistryRunSummary["status"]>([
+  "blocked",
+  "baseline_red",
+  "crashed",
+  "pr_failed",
+]);
 
 function RegistryRow({ r }: { r: RegistryRunSummary }) {
   const dur = durStr(r.durationMs);
@@ -94,7 +109,7 @@ function RegistryRow({ r }: { r: RegistryRunSummary }) {
       ? clean
         ? "pass"
         : "info"
-      : r.status === "blocked" || r.status === "baseline_red"
+      : FAILED_STATUSES.has(r.status)
         ? "fail"
         : "info";
   const { motion } = useMotion();

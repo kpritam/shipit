@@ -1,0 +1,10 @@
+{
+  "run_dir_ready": true,
+  "baseline_passed": true,
+  "baseline_failures": [],
+  "baseline_log": "/home/dev/.shipit/runs/20261106-160455/gates/00-baseline.log",
+  "size": "standard",
+  "size_reason": "New component and a utility, one screen.",
+  "repo_notes": "React 19 + Vite. Tables use the shared DataTable in src/components/table.",
+  "compile_scope_command": "npx tsc --noEmit"
+}

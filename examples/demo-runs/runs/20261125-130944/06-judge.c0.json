@@ -1,0 +1,40 @@
+{
+  "pass": false,
+  "scores": {
+    "criteria_met": 0.84,
+    "correctness": 0.76,
+    "fits_codebase": 0.85,
+    "simplicity": 0.86,
+    "test_value": 0.8
+  },
+  "must_fix": [
+    {
+      "file": "crates/indexer/src/watcher.rs",
+      "change": "Debounce file events before reloading",
+      "why": "One save triggers several reloads and several warn logs",
+      "raised_by": [
+        "standards"
+      ]
+    },
+    {
+      "file": "crates/indexer/src/watcher.rs",
+      "change": "Log the rejected path and parse error at warn",
+      "why": "Criterion 2 requires the rejection to be logged",
+      "raised_by": [
+        "correctness"
+      ]
+    }
+  ],
+  "deferred": [
+    {
+      "what": "load() per document rather than per batch in the retry path",
+      "why": "Retry path only; the swap is still per batch for criterion 3"
+    }
+  ],
+  "dropped": [],
+  "recheck_lenses": [
+    "standards",
+    "correctness"
+  ],
+  "rationale": "Criterion 2 is not met without the log line; the reload storm is a real operational problem."
+}

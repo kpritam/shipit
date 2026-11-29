@@ -1,0 +1,14 @@
+{
+  "lens": "correctness",
+  "findings": [
+    {
+      "file": "src/auth/refreshLock.ts",
+      "line": 31,
+      "severity": "major",
+      "quote": "channel.onmessage = handle",
+      "what": "The BroadcastChannel is never closed when the provider unmounts, leaking a listener per remount in tests and in StrictMode",
+      "fix": "Close the channel in the effect cleanup"
+    }
+  ],
+  "coverage_notes": "Walked null, empty, duplicate and concurrent inputs through every changed function and every caller of a changed signature."
+}

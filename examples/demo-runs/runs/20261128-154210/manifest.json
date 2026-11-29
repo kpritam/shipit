@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "status": "pr_failed",
+  "run_id": "20261128-154210",
+  "task": "Fix the typo in the --max-batch-size help text",
+  "repo": "/home/dev/src/acme/search-indexer",
+  "base_sha": "259e8a58fd89d53d24960f3fd2b82c9108b5e6be",
+  "gate_command": "cargo test --workspace",
+  "stages": [
+    "setup",
+    "plan",
+    "implement-t1-a1",
+    "gate-implement-t1-a1",
+    "implement",
+    "deslop",
+    "gate-post-deslop",
+    "deslop-tests",
+    "gate-post-test-deslop",
+    "review-criteria-c0",
+    "review-correctness-c0",
+    "judge-c0",
+    "verify-a1",
+    "pr"
+  ],
+  "counts": {
+    "lenses_run": [
+      "criteria",
+      "correctness"
+    ],
+    "findings_total": 0,
+    "findings_by_severity": {
+      "blocker": 0,
+      "major": 0,
+      "minor": 0,
+      "unknown": 0
+    },
+    "findings_by_lens": {
+      "criteria": 0,
+      "correctness": 0
+    },
+    "must_fix": 0,
+    "deferred": 0,
+    "dropped": 0,
+    "fix_cycles": 0,
+    "slop_removed": 0,
+    "tests_removed": 0,
+    "tasks_implemented": 1,
+    "criteria_total": 1,
+    "criteria_proven": 1,
+    "gate_runs": 3,
+    "gates_failed": 0,
+    "implement_attempts": 1,
+    "fix_attempts": 0,
+    "verify_attempts": 1
+  },
+  "started_at": "2026-11-28T15:42:10Z",
+  "strong_model": "claude-opus-5-5",
+  "budget_total": null,
+  "stage_records": [
+    {
+      "stage": "setup",
+      "type": "setup",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": null
+    },
+    {
+      "stage": "plan",
+      "type": "plan",
+      "model": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-planner"
+    },
+    {
+      "stage": "implement-t1-a1",
+      "type": "implement",
+      "model": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-implementer",
+      "task_id": "t1"
+    },
+    {
+      "stage": "gate-implement-t1-a1",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "deslop",
+      "type": "deslop",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "agent_type": "shipit-deslop"
+    },
+    {
+      "stage": "gate-post-deslop",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "deslop-tests",
+      "type": "deslop-tests",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-test-deslop"
+    },
+    {
+      "stage": "gate-post-test-deslop",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "review-criteria-c0",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": 0
+    },
+    {
+      "stage": "review-correctness-c0",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": 0
+    },
+    {
+      "stage": "judge-c0",
+      "type": "judge",
+      "model": "claude-opus-5-5",
+      "effort": "max",
+      "agent_type": "shipit-judge",
+      "cycle": 0,
+      "ok": true
+    },
+    {
+      "stage": "verify-a1",
+      "type": "verify",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-verifier",
+      "ok": true
+    },
+    {
+      "stage": "pr",
+      "type": "pr",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-pr"
+    }
+  ],
+  "resumed_from": null,
+  "hydrated_stages": [],
+  "tokens_total": 612904,
+  "reason": "the change is complete and verified, but the PR could not be opened",
+  "plan": {
+    "summary": "Fix 'maxium' in the clap help string.",
+    "pr_summary": "Fixes a typo in the --max-batch-size help text.",
+    "commit_subject": "Fix typo in --max-batch-size help",
+    "acceptance_criteria": [
+      "indexer --help shows 'maximum number of vectors per batch'"
+    ],
+    "must_not_change": [
+      "The flag name and default"
+    ],
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Fix the help string",
+        "files": [
+          "crates/indexer/src/cli.rs"
+        ],
+        "steps": [
+          "maxium -> maximum"
+        ],
+        "verification": "cargo run -p indexer -- --help",
+        "consumes": [],
+        "produces": []
+      }
+    ],
+    "seams": [],
+    "test_plan": [],
+    "decisions": [],
+    "open_questions": [],
+    "standards_skills": [],
+    "notes": ""
+  },
+  "impl": {
+    "status": "success",
+    "changed_files": [
+      "crates/indexer/src/cli.rs"
+    ],
+    "diff_summary": "t1: Fixed 'maxium' to 'maximum' in the --max-batch-size help text.",
+    "commit_message": "Fix typo in --max-batch-size help",
+    "deviations": [],
+    "criteria_unmet": [],
+    "tasks": [
+      {
+        "task": "t1",
+        "status": "success",
+        "changed_files": [
+          "crates/indexer/src/cli.rs"
+        ],
+        "diff_summary": "Fixed 'maxium' to 'maximum' in the --max-batch-size help text.",
+        "commit_message": "Fixed 'maxium' to 'maximum' in the --max-batch-size help text",
+        "interfaces_produced": [],
+        "deviations": [],
+        "criteria_unmet": []
+      }
+    ]
+  },
+  "deslop": {
+    "removed": [],
+    "left_alone": [],
+    "net_lines_delta": 0,
+    "changed_files": [],
+    "behavior_preserved": true
+  },
+  "testDeslop": {
+    "removed": [],
+    "kept": [],
+    "renamed": [],
+    "observations": [],
+    "tests_removed": 0,
+    "changed_files": [],
+    "gate_still_green": true
+  },
+  "reviews": [
+    {
+      "lens": "criteria",
+      "findings": [],
+      "coverage_notes": "cli.rs:41 now reads 'maximum number of vectors per batch'."
+    },
+    {
+      "lens": "correctness",
+      "findings": [],
+      "coverage_notes": "String-only change."
+    }
+  ],
+  "judge": {
+    "pass": true,
+    "scores": {
+      "criteria_met": 1,
+      "correctness": 1,
+      "fits_codebase": 1,
+      "simplicity": 1,
+      "test_value": 0.7
+    },
+    "must_fix": [],
+    "deferred": [],
+    "dropped": [],
+    "recheck_lenses": [],
+    "rationale": "One-word fix, nothing to weigh."
+  },
+  "fixes": [],
+  "verify": {
+    "evidence_dir": "/home/dev/.shipit/runs/20261128-154210/verify/",
+    "passed": true,
+    "doctor_ok": true,
+    "verdicts": [
+      {
+        "criterion": "indexer --help shows 'maximum number of vectors per batch'",
+        "verdict": "proven",
+        "evidence_file": "verify/help.txt",
+        "observed": "--help output contains the corrected string"
+      }
+    ],
+    "notes": ""
+  }
+}

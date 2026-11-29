@@ -1,0 +1,10 @@
+{
+  "run_dir_ready": true,
+  "baseline_passed": true,
+  "baseline_failures": [],
+  "baseline_log": "/home/dev/.shipit/runs/20261108-084700/gates/00-baseline.log",
+  "size": "standard",
+  "size_reason": "New batching writer behind an existing trait.",
+  "repo_notes": "Rust workspace: crates/indexer, crates/vector-store, crates/bench.",
+  "compile_scope_command": "cargo check --workspace --all-targets"
+}

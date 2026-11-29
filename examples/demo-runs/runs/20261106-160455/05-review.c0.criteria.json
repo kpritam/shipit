@@ -1,0 +1,5 @@
+{
+  "lens": "criteria",
+  "findings": [],
+  "coverage_notes": "Mapped each acceptance criterion and must-not-change invariant to the code that satisfies it, quoting the line."
+}

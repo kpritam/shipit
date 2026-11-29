@@ -1,0 +1,12 @@
+{
+  "axis": "tests",
+  "files": [
+    {
+      "path": "src/features/invoices/InvoicesTable.test.tsx",
+      "why": "Testing Library tests"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [],
+  "gaps": []
+}

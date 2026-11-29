@@ -1,0 +1,15 @@
+{
+  "removed": [
+    {
+      "file": "src/lib/useHotkey.ts",
+      "what": "Unused options parameter",
+      "kind": "dead-code"
+    }
+  ],
+  "left_alone": [],
+  "net_lines_delta": -5,
+  "changed_files": [
+    "src/lib/useHotkey.ts"
+  ],
+  "behavior_preserved": true
+}

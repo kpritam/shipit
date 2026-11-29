@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "command": "npm run check",
+  "failures": [],
+  "total_failures": 0,
+  "log_path": "/home/dev/.shipit/runs/20261117-111840/gates/09-fix-verify-a1-a1.log",
+  "tree_fingerprint": "6ec35113fecf00d2467468d7988e64d0699ec3214967b1566b999c58cf94df38"
+}

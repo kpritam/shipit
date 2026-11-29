@@ -1,0 +1,12 @@
+{
+  "axis": "surface",
+  "files": [
+    {
+      "path": "crates/indexer/src/config.rs",
+      "why": "Batch size and flush interval belong here"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [],
+  "gaps": []
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { deriveRepoIdentity, fmtTokens, parseRunIdToIso } from "../derive";
+import { buildRun, deriveRepoIdentity, fmtTokens, parseRunIdToIso } from "../derive";
+import type { ParsedRun } from "../parse-run";
 import type { Manifest } from "../schema";
 
 describe("parseRunIdToIso", () => {
@@ -49,5 +50,31 @@ describe("fmtTokens", () => {
 
   it("prints one decimal place with an M suffix from 1,000,000 up", () => {
     expect(fmtTokens(1_234_567)).toBe("1.2M");
+  });
+});
+
+describe("buildRun start time", () => {
+  const parsed = (manifest: Manifest): ParsedRun => ({
+    manifest,
+    stages: [],
+    archive: undefined,
+    reviewLenses: {},
+    pr: null,
+    prNumber: null,
+    pending: [],
+  });
+
+  it("prefers the manifest's own started_at over the run id", () => {
+    const run = buildRun("20260902-220030", parsed({ started_at: "2026-09-02T20:00:30Z" }));
+    expect(run.startedAt).toBe("2026-09-02T20:00:30Z");
+  });
+
+  it("falls back to the run id on an older manifest", () => {
+    expect(buildRun("20260902-220030", parsed({})).startedAt).toBe("2026-09-02T22:00:30Z");
+  });
+
+  it("has a start time for a follow-up run whose id is not a timestamp", () => {
+    const run = buildRun("pr-42-20260902-220030", parsed({ started_at: "2026-09-02T22:00:30Z" }));
+    expect(run.startedAt).toBe("2026-09-02T22:00:30Z");
   });
 });

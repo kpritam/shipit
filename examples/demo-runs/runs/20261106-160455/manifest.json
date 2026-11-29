@@ -1,0 +1,246 @@
+{
+  "status": "pr_opened",
+  "run_id": "20261106-160455",
+  "task": "Add CSV export to the invoices table",
+  "repo": "/home/dev/src/acme/web-console",
+  "base_sha": "54a33f3dc2e0a178d60db179cad47fd43f4d4158",
+  "gate_command": "npm run check",
+  "stages": [
+    "setup",
+    "locate-symbols",
+    "locate-surface",
+    "locate-tests",
+    "locate",
+    "plan",
+    "implement-t1-a1",
+    "gate:implement-t1-a1",
+    "implement-t2-a1",
+    "gate:implement-t2-a1",
+    "implement",
+    "deslop",
+    "gate:post-deslop",
+    "review-correctness-c0",
+    "review-criteria-c0",
+    "review-standards-c0",
+    "judge:c0",
+    "verify-a1",
+    "pr"
+  ],
+  "pr": {
+    "pr_url": "https://github.com/acme/web-console/pull/88",
+    "branch": "shipit/invoices-csv-export",
+    "base": "main",
+    "title": "Add CSV export to the invoices table",
+    "commit_sha": "12d4ae726d8d4b983642a8463fea176247c9b585"
+  },
+  "plan": {
+    "summary": "Serialize the filtered rows to CSV in the browser and trigger a download, with a row limit.",
+    "pr_summary": "Adds an Export CSV button to the invoices table. It exports the rows matching the current filters, with amounts in major units.",
+    "commit_subject": "Add CSV export to the invoices table",
+    "acceptance_criteria": [
+      "The invoices table has an Export CSV button that downloads the rows matching the current filters",
+      "Amounts are exported in major units with two decimals and the invoice currency code",
+      "Exports over 10,000 rows show a message instead of freezing the tab"
+    ],
+    "must_not_change": [
+      "Existing table sorting and pagination"
+    ],
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Add a toCsv utility",
+        "files": [
+          "src/lib/csv.ts",
+          "src/lib/csv.test.ts"
+        ],
+        "steps": [
+          "RFC 4180 quoting"
+        ],
+        "verification": "npm test -- csv",
+        "consumes": [],
+        "produces": [
+          "toCsv"
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Add the Export CSV button",
+        "files": [
+          "src/features/invoices/ExportCsvButton.tsx",
+          "src/features/invoices/InvoicesTable.tsx"
+        ],
+        "steps": [
+          "Use the filtered rows",
+          "Guard at 10,000 rows"
+        ],
+        "verification": "npm test -- invoices",
+        "consumes": [
+          "toCsv"
+        ],
+        "produces": []
+      }
+    ],
+    "seams": [],
+    "test_plan": [
+      "Unit test quoting",
+      "Component test for the guard"
+    ],
+    "decisions": [
+      {
+        "decision": "Client-side export",
+        "why": "Filtered rows are already in memory; no new endpoint"
+      }
+    ],
+    "open_questions": [],
+    "standards_skills": [],
+    "notes": ""
+  },
+  "impl": {
+    "status": "success",
+    "changed_files": [
+      "src/lib/csv.ts",
+      "src/lib/csv.test.ts",
+      "src/features/invoices/ExportCsvButton.tsx",
+      "src/features/invoices/InvoicesTable.tsx",
+      "src/features/invoices/InvoicesTable.test.tsx"
+    ],
+    "diff_summary": "t1: Added toCsv with RFC 4180 quoting.\nt2: Added the Export CSV button using the filtered rows, with a 10,000-row guard message.",
+    "commit_message": "Add CSV export to the invoices table",
+    "deviations": [],
+    "criteria_unmet": [],
+    "tasks": [
+      {
+        "task": "t1",
+        "status": "success",
+        "changed_files": [
+          "src/lib/csv.ts",
+          "src/lib/csv.test.ts"
+        ],
+        "diff_summary": "Added toCsv with RFC 4180 quoting.",
+        "commit_message": "Added toCsv with RFC 4180 quoting",
+        "interfaces_produced": [],
+        "deviations": [],
+        "criteria_unmet": []
+      },
+      {
+        "task": "t2",
+        "status": "success",
+        "changed_files": [
+          "src/features/invoices/ExportCsvButton.tsx",
+          "src/features/invoices/InvoicesTable.tsx",
+          "src/features/invoices/InvoicesTable.test.tsx"
+        ],
+        "diff_summary": "Added the Export CSV button using the filtered rows, with a 10,000-row guard message.",
+        "commit_message": "Added the Export CSV button using the filtered rows, with a 10,000-row guard message",
+        "interfaces_produced": [],
+        "deviations": [],
+        "criteria_unmet": []
+      }
+    ]
+  },
+  "deslop": {
+    "removed": [
+      {
+        "file": "src/features/invoices/ExportCsvButton.tsx",
+        "what": "useCallback around a handler passed to a native button",
+        "kind": "over-engineering"
+      }
+    ],
+    "left_alone": [],
+    "net_lines_delta": -4,
+    "changed_files": [
+      "src/features/invoices/ExportCsvButton.tsx"
+    ],
+    "behavior_preserved": true
+  },
+  "reviews": [
+    {
+      "lens": "standards",
+      "findings": [
+        {
+          "file": "src/features/invoices/ExportCsvButton.tsx",
+          "line": 9,
+          "severity": "minor",
+          "quote": "export default function",
+          "what": "Default export where the feature folder uses named exports",
+          "fix": "Use a named export"
+        }
+      ],
+      "coverage_notes": "Read the newest patch, then the nearest existing file of each kind it touches. Checked naming, error wrapping, package layout and test structure against the repo's own conventions."
+    },
+    {
+      "lens": "criteria",
+      "findings": [],
+      "coverage_notes": "Mapped each acceptance criterion and must-not-change invariant to the code that satisfies it, quoting the line."
+    },
+    {
+      "lens": "correctness",
+      "findings": [
+        {
+          "file": "src/lib/csv.ts",
+          "line": 22,
+          "severity": "minor",
+          "quote": "String(v)",
+          "what": "Values starting with = are exported raw, a CSV injection vector in spreadsheet apps",
+          "fix": "Prefix a single quote on cells starting with = + - @"
+        }
+      ],
+      "coverage_notes": "Walked null, empty, duplicate and concurrent inputs through every changed function and every caller of a changed signature."
+    }
+  ],
+  "judge": {
+    "pass": true,
+    "scores": {
+      "criteria_met": 0.92,
+      "correctness": 0.84,
+      "fits_codebase": 0.88,
+      "simplicity": 0.9,
+      "test_value": 0.78
+    },
+    "must_fix": [],
+    "deferred": [
+      {
+        "what": "Values starting with = are exported raw, a CSV injection vector",
+        "why": "Invoice fields are server-validated; a shared hardening change is tracked separately"
+      }
+    ],
+    "dropped": [],
+    "recheck_lenses": [],
+    "rationale": "Meets all three criteria. The injection note is real but low risk for this data; deferred so it reaches the reviewer."
+  },
+  "fixes": [],
+  "verify": {
+    "evidence_dir": "/home/dev/.shipit/runs/20261106-160455/verify/",
+    "passed": true,
+    "doctor_ok": true,
+    "verdicts": [
+      {
+        "criterion": "The invoices table has an Export CSV button that downloads the rows matching the current filters",
+        "verdict": "proven",
+        "evidence_file": "verify/export.csv",
+        "observed": "Filtered to status=overdue; the CSV held the same 37 rows"
+      },
+      {
+        "criterion": "Amounts are exported in major units with two decimals and the invoice currency code",
+        "verdict": "proven",
+        "evidence_file": "verify/export.csv",
+        "observed": "1999 minor units exported as 19.99,EUR"
+      },
+      {
+        "criterion": "Exports over 10,000 rows show a message instead of freezing the tab",
+        "verdict": "proven",
+        "evidence_file": "verify/limit.png",
+        "observed": "With 12,000 mocked rows the button showed the limit message"
+      }
+    ],
+    "notes": "Drove the dev server with Playwright."
+  },
+  "scores": {
+    "criteria_met": 0.92,
+    "correctness": 0.84,
+    "fits_codebase": 0.88,
+    "simplicity": 0.9,
+    "test_value": 0.78
+  },
+  "verify_fix_concerns": []
+}

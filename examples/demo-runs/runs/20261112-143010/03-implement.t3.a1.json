@@ -1,0 +1,12 @@
+{
+  "status": "success",
+  "changed_files": [
+    "internal/webhooks/delivery.go",
+    "internal/webhooks/delivery_test.go"
+  ],
+  "diff_summary": "Added the dead_letter state and stopped scheduling after the 8th failed attempt.",
+  "commit_message": "Added the dead_letter state and stopped scheduling after the 8th failed attempt",
+  "interfaces_produced": [],
+  "deviations": [],
+  "criteria_unmet": []
+}

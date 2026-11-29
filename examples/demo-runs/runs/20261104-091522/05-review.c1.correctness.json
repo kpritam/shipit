@@ -1,0 +1,14 @@
+{
+  "lens": "correctness",
+  "findings": [
+    {
+      "file": "internal/idempotency/store.go",
+      "line": 66,
+      "severity": "minor",
+      "quote": "for i := 0; i < 50; i++ {",
+      "what": "The waiting request polls every 20 ms with no context check between polls",
+      "fix": "Select on ctx.Done() inside the poll loop"
+    }
+  ],
+  "coverage_notes": "Walked null, empty, duplicate and concurrent inputs through every changed function and every caller of a changed signature."
+}

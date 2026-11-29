@@ -1,0 +1,22 @@
+{
+  "lens": "correctness",
+  "findings": [
+    {
+      "file": "crates/indexer/src/watcher.rs",
+      "line": 51,
+      "severity": "major",
+      "quote": "tokenizer.store(Arc::new(t))",
+      "what": "A failed parse after a successful one leaves no log line naming the rejected file",
+      "fix": "Log the path and the parse error at warn"
+    },
+    {
+      "file": "crates/indexer/src/pipeline.rs",
+      "line": 88,
+      "severity": "minor",
+      "quote": "let tok = shared.load();",
+      "what": "load() per document rather than per batch in the retry path",
+      "fix": "Load once per batch in retry_batch too"
+    }
+  ],
+  "coverage_notes": "Walked null, empty, duplicate and concurrent inputs through every changed function and every caller of a changed signature."
+}

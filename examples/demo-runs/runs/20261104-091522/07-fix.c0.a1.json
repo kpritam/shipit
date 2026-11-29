@@ -1,0 +1,24 @@
+{
+  "resolutions": [
+    {
+      "item": "Claim the key with INSERT ... ON CONFLICT DO NOTHING",
+      "action": "fixed",
+      "detail": "Save now runs first as a claim; the losing request waits on the stored response.",
+      "evidence": "store.go:48-71, new TestConcurrentSameKey with 20 goroutines"
+    },
+    {
+      "item": "Scope idempotency keys by merchant_id",
+      "action": "fixed",
+      "detail": "Primary key is now (merchant_id, key); Lookup takes the merchant from the request principal.",
+      "evidence": "0042_idempotency_keys.sql:3, store.go:31"
+    }
+  ],
+  "out_of_scope_observations": [
+    "internal/refunds/service.go reads the merchant from two different context keys"
+  ],
+  "changed_files": [
+    "internal/idempotency/store.go",
+    "db/migrations/0042_idempotency_keys.sql",
+    "internal/idempotency/store_test.go"
+  ]
+}

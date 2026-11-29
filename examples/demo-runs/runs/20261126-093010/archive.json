@@ -1,0 +1,11 @@
+{
+  "manifest_path": "/home/dev/.shipit/runs/20261126-093010/manifest.json",
+  "artifacts_found": [
+    "00-setup.json",
+    "archive.json",
+    "manifest.json",
+    "nodes.jsonl",
+    "timeline.jsonl"
+  ],
+  "missing_artifacts": []
+}

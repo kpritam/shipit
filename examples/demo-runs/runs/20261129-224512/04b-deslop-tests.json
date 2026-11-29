@@ -1,0 +1,14 @@
+{
+  "removed": [],
+  "kept": [
+    {
+      "file": "src/lib/useHotkey.test.ts",
+      "why": "Covers the input-focus exclusion"
+    }
+  ],
+  "renamed": [],
+  "observations": [],
+  "tests_removed": 0,
+  "changed_files": [],
+  "gate_still_green": true
+}

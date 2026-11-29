@@ -1,0 +1,16 @@
+{
+  "passed": false,
+  "command": "make check",
+  "failures": [
+    {
+      "what": "go test",
+      "file": "internal/api/refunds_test.go",
+      "line": 142,
+      "message": "TestCreateRefund_PartialCapture: expected 201, got 422",
+      "pre_existing": false
+    }
+  ],
+  "total_failures": 1,
+  "log_path": "/home/dev/.shipit/runs/20261121-102233/gates/02-implement-t2-a1.log",
+  "tree_fingerprint": "7be2110606eceba2d50aff3bcf41c2f89ec24c980cd1d286f7f1d1d918f5ad1c"
+}

@@ -1,0 +1,12 @@
+{
+  "status": "success",
+  "changed_files": [
+    "src/lib/useHotkey.ts",
+    "src/lib/useHotkey.test.ts"
+  ],
+  "diff_summary": "Added useHotkey that ignores events from inputs, textareas and contenteditable.",
+  "commit_message": "Added useHotkey that ignores events from inputs, textareas and contenteditable",
+  "interfaces_produced": [],
+  "deviations": [],
+  "criteria_unmet": []
+}

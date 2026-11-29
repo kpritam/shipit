@@ -1,0 +1,22 @@
+{
+  "lens": "standards",
+  "findings": [
+    {
+      "file": "internal/api/middleware.go",
+      "line": 88,
+      "severity": "minor",
+      "quote": "if err != nil { return err }",
+      "what": "Store errors are returned unwrapped, unlike every other middleware in the package",
+      "fix": "Wrap with fmt.Errorf(\"lookup idempotency key: %w\", err)"
+    },
+    {
+      "file": "internal/idempotency/store.go",
+      "line": 12,
+      "severity": "minor",
+      "quote": "type IdemRepo struct {",
+      "what": "IdemRepo naming conflicts with the repository convention of a Store suffix",
+      "fix": "Rename to IdempotencyStore"
+    }
+  ],
+  "coverage_notes": "Read the newest patch, then the nearest existing file of each kind it touches. Checked naming, error wrapping, package layout and test structure against the repo's own conventions."
+}

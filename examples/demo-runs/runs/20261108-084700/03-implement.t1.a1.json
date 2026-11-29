@@ -1,0 +1,15 @@
+{
+  "status": "success",
+  "changed_files": [
+    "crates/indexer/src/batch.rs",
+    "crates/indexer/src/lib.rs",
+    "crates/indexer/src/config.rs"
+  ],
+  "diff_summary": "Added BatchWriter that flushes at 256 vectors or 200 ms.",
+  "commit_message": "Added BatchWriter that flushes at 256 vectors or 200 ms",
+  "interfaces_produced": [
+    "BatchWriter::push(&self, v: Embedding) -> FlushTicket"
+  ],
+  "deviations": [],
+  "criteria_unmet": []
+}

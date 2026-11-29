@@ -1,0 +1,12 @@
+{
+  "axis": "tests",
+  "files": [
+    {
+      "path": "src/features/palette/CommandPalette.test.tsx",
+      "why": "Existing tests"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [],
+  "gaps": []
+}

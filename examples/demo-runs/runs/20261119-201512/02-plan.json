@@ -1,0 +1,22 @@
+{
+  "summary": "Invalidate cached shard metadata when reindex swaps an alias.",
+  "pr_summary": "",
+  "commit_subject": "Invalidate shard metadata on alias swap",
+  "acceptance_criteria": [
+    "After a reindex, queries see the new index's shard count within 1 s",
+    "No query fails during the alias swap"
+  ],
+  "must_not_change": [
+    "Alias swap stays atomic"
+  ],
+  "tasks": [],
+  "seams": [],
+  "test_plan": [],
+  "decisions": [],
+  "open_questions": [
+    "Aliases can point at both the old and the new index during a dual-write window. Should the swap invalidate metadata for both, or only the old index?",
+    "Is it acceptable to block reads for up to 2 s while metadata refreshes, or must the refresh be lock-free?"
+  ],
+  "standards_skills": [],
+  "notes": "Both answers change the design; stopping rather than guessing."
+}

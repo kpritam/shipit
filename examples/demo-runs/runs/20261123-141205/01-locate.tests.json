@@ -1,0 +1,14 @@
+{
+  "axis": "tests",
+  "files": [
+    {
+      "path": "internal/testutil/redis.go",
+      "why": "Testcontainers Redis helper"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [
+    "internal/api/charges_test.go"
+  ],
+  "gaps": []
+}

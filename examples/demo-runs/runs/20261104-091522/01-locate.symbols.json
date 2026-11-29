@@ -1,0 +1,24 @@
+{
+  "axis": "symbols",
+  "files": [
+    {
+      "path": "internal/refunds/service.go",
+      "why": "CreateRefund is the only writer of the refunds table"
+    },
+    {
+      "path": "internal/store/refunds.sql.go",
+      "why": "sqlc-generated insert used by CreateRefund"
+    },
+    {
+      "path": "internal/api/middleware.go",
+      "why": "existing request-scoped middleware chain to extend"
+    }
+  ],
+  "entrypoints": [
+    "internal/api/refunds.go:CreateRefundHandler"
+  ],
+  "tests": [
+    "internal/refunds/service_test.go"
+  ],
+  "gaps": []
+}

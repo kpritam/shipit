@@ -1,0 +1,10 @@
+{
+  "run_dir_ready": true,
+  "baseline_passed": true,
+  "baseline_failures": [],
+  "baseline_log": "/home/dev/.shipit/runs/20261123-141205/gates/00-baseline.log",
+  "size": "standard",
+  "size_reason": "New middleware, a Redis dependency and a settings column.",
+  "repo_notes": "Redis is already used for session caching in internal/cache.",
+  "compile_scope_command": "go vet ./..."
+}

@@ -1,0 +1,5 @@
+{
+  "lens": "security",
+  "findings": [],
+  "coverage_notes": "Lock messages carry no token material."
+}

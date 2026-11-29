@@ -1,0 +1,10 @@
+{
+  "run_dir_ready": true,
+  "baseline_passed": true,
+  "baseline_failures": [],
+  "baseline_log": "/home/dev/.shipit/runs/20261128-154210/gates/00-baseline.log",
+  "size": "trivial",
+  "size_reason": "One string in one file.",
+  "repo_notes": "",
+  "compile_scope_command": "cargo check --workspace --all-targets"
+}

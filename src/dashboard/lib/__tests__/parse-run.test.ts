@@ -265,3 +265,81 @@ describe("parseRun - be paranoid about the data", () => {
     expect(parsed.stages[0]!.at).toBe("2026-01-01T00:00:00Z");
   });
 });
+
+describe("parseRun - fields added with the plugin release", () => {
+  it("keeps every status finish() can write instead of reading it as in progress", async () => {
+    for (const status of ["stopped_early", "needs_review", "crashed", "pr_failed", "addressed"]) {
+      const parsed = await parseRun(makeInput({ manifestRaw: { ...COMPLETE_MANIFEST, status } }));
+      expect(parsed.manifest.status).toBe(status);
+      expect(parsed.pending).toEqual([]);
+    }
+  });
+
+  it("degrades an unknown status to undefined rather than throwing", async () => {
+    const parsed = await parseRun(
+      makeInput({ manifestRaw: { ...COMPLETE_MANIFEST, status: "some_future_status" } }),
+    );
+    expect(parsed.manifest.status).toBeUndefined();
+  });
+
+  it("parses the new manifest fields and leaves them undefined on an old manifest", async () => {
+    const parsed = await parseRun(
+      makeInput({
+        manifestRaw: {
+          ...COMPLETE_MANIFEST,
+          started_at: "2026-01-01T00:00:00Z",
+          strong_model: "opus",
+          budget_total: 2_000_000,
+          counts: { ...COMPLETE_MANIFEST.counts, gate_runs: 2, gates_failed: 1 },
+          stage_records: [
+            { stage: "setup", type: "setup", model: "haiku", effort: "low", agent_type: null },
+            { stage: "gate-implement-t1-a1", type: "gate", model: "haiku", ok: false },
+            { stage: "review-criteria-cverify-a1", cycle: "verify-a1" },
+            "not a record",
+          ],
+        },
+      }),
+    );
+    const m = parsed.manifest;
+    expect(m.started_at).toBe("2026-01-01T00:00:00Z");
+    expect(m.budget_total).toBe(2_000_000);
+    expect(m.counts?.gates_failed).toBe(1);
+    expect(m.stage_records?.[0]).toMatchObject({ stage: "setup", model: "haiku" });
+    expect(m.stage_records?.[0]?.agent_type).toBeUndefined();
+    expect(m.stage_records?.[1]?.ok).toBe(false);
+    expect(m.stage_records?.[2]?.cycle).toBe("verify-a1");
+    expect(m.stage_records?.[3]).toEqual({});
+
+    const old = await parseRun(makeInput());
+    expect(old.manifest.started_at).toBeUndefined();
+    expect(old.manifest.stage_records).toBeUndefined();
+    expect(old.manifest.counts?.gate_runs).toBeUndefined();
+  });
+
+  it("reads timestamps from the richer timeline lines newer runs write", async () => {
+    const rich = [
+      JSON.stringify({
+        stage: "setup",
+        event: "completed",
+        artifact: "00-setup.json",
+        type: "setup",
+        model: "haiku",
+        effort: "low",
+        at: "2026-01-01T00:00:00Z",
+      }),
+      JSON.stringify({
+        stage: "gate-implement-t1-a1",
+        event: "completed",
+        artifact: "gates/01-implement-t1-a1.json",
+        type: "gate",
+        ok: true,
+        at: "2026-01-01T00:20:30Z",
+      }),
+    ].join("\n");
+    const parsed = await parseRun(makeInput({ timelineRaw: rich }));
+    expect(parsed.stages.find((s) => s.id === "setup")!.at).toBe("2026-01-01T00:00:00Z");
+    expect(parsed.stages.find((s) => s.id === "gate-implement-t1-a1")!.at).toBe(
+      "2026-01-01T00:20:30Z",
+    );
+  });
+});

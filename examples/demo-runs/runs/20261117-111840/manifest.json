@@ -1,0 +1,827 @@
+{
+  "schema_version": 1,
+  "status": "pr_opened",
+  "run_id": "20261117-111840",
+  "task": "Warn users two minutes before their session expires and let them stay signed in",
+  "repo": "/home/dev/src/acme/web-console",
+  "base_sha": "8adfb43fca960454f2f8b7dcc4deb8e89e53d780",
+  "gate_command": "npm run check",
+  "stages": [
+    "setup",
+    "locate-surface",
+    "locate-tests",
+    "locate-symbols",
+    "locate",
+    "plan",
+    "implement-t1-a1",
+    "gate-implement-t1-a1",
+    "implement-t2-a1",
+    "gate-implement-t2-a1",
+    "implement-t3-a1",
+    "gate-implement-t3-a1",
+    "implement",
+    "deslop",
+    "gate-post-deslop",
+    "deslop-tests",
+    "gate-post-test-deslop",
+    "review-standards-c0",
+    "review-correctness-c0",
+    "review-criteria-c0",
+    "review-security-c0",
+    "judge-c0",
+    "fix-c0-a1",
+    "gate-fix-c0-a1",
+    "fix-c0-a2",
+    "gate-fix-c0-a2",
+    "review-criteria-c1",
+    "review-correctness-c1",
+    "review-security-c1",
+    "judge-c1",
+    "fix-c1-a1",
+    "gate-fix-c1-a1",
+    "review-correctness-c2",
+    "judge-c2",
+    "verify-a1",
+    "fix-verify-a1-a1",
+    "gate-fix-verify-a1-a1",
+    "verify-a2",
+    "pr"
+  ],
+  "counts": {
+    "lenses_run": [
+      "standards",
+      "criteria",
+      "correctness",
+      "security"
+    ],
+    "findings_total": 6,
+    "findings_by_severity": {
+      "blocker": 1,
+      "major": 3,
+      "minor": 2,
+      "unknown": 0
+    },
+    "findings_by_lens": {
+      "standards": 1,
+      "criteria": 1,
+      "correctness": 3,
+      "security": 1
+    },
+    "must_fix": 0,
+    "deferred": 1,
+    "dropped": 0,
+    "fix_cycles": 3,
+    "slop_removed": 4,
+    "tests_removed": 2,
+    "tasks_implemented": 3,
+    "criteria_total": 4,
+    "criteria_proven": 4,
+    "gate_runs": 9,
+    "gates_failed": 1,
+    "implement_attempts": 3,
+    "fix_attempts": 4,
+    "verify_attempts": 2
+  },
+  "started_at": "2026-11-17T11:18:40Z",
+  "strong_model": "claude-opus-5-5",
+  "budget_total": 8000000,
+  "stage_records": [
+    {
+      "stage": "setup",
+      "type": "setup",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": null
+    },
+    {
+      "stage": "locate-surface",
+      "type": "locate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-locator"
+    },
+    {
+      "stage": "locate-tests",
+      "type": "locate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-locator"
+    },
+    {
+      "stage": "locate-symbols",
+      "type": "locate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-locator"
+    },
+    {
+      "stage": "plan",
+      "type": "plan",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-planner"
+    },
+    {
+      "stage": "implement-t1-a1",
+      "type": "implement",
+      "model": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-implementer",
+      "task_id": "t1"
+    },
+    {
+      "stage": "gate-implement-t1-a1",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "implement-t2-a1",
+      "type": "implement",
+      "model": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-implementer",
+      "task_id": "t2"
+    },
+    {
+      "stage": "gate-implement-t2-a1",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "implement-t3-a1",
+      "type": "implement",
+      "model": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-implementer",
+      "task_id": "t3"
+    },
+    {
+      "stage": "gate-implement-t3-a1",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "deslop",
+      "type": "deslop",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "agent_type": "shipit-deslop"
+    },
+    {
+      "stage": "gate-post-deslop",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "deslop-tests",
+      "type": "deslop-tests",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-test-deslop"
+    },
+    {
+      "stage": "gate-post-test-deslop",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "review-standards-c0",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": 0
+    },
+    {
+      "stage": "review-correctness-c0",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": 0
+    },
+    {
+      "stage": "review-criteria-c0",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": 0
+    },
+    {
+      "stage": "review-security-c0",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": 0
+    },
+    {
+      "stage": "judge-c0",
+      "type": "judge",
+      "model": "claude-opus-5-5",
+      "effort": "max",
+      "agent_type": "shipit-judge",
+      "cycle": 0,
+      "ok": false
+    },
+    {
+      "stage": "fix-c0-a1",
+      "type": "fix",
+      "model": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-fixer",
+      "cycle": 0
+    },
+    {
+      "stage": "gate-fix-c0-a1",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": false
+    },
+    {
+      "stage": "fix-c0-a2",
+      "type": "fix",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-fixer",
+      "cycle": 0
+    },
+    {
+      "stage": "gate-fix-c0-a2",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "review-criteria-c1",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": 1
+    },
+    {
+      "stage": "review-correctness-c1",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": 1
+    },
+    {
+      "stage": "review-security-c1",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": 1
+    },
+    {
+      "stage": "judge-c1",
+      "type": "judge",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-judge",
+      "cycle": 1,
+      "ok": false
+    },
+    {
+      "stage": "fix-c1-a1",
+      "type": "fix",
+      "model": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-fixer",
+      "cycle": 1
+    },
+    {
+      "stage": "gate-fix-c1-a1",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "review-correctness-c2",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": 2
+    },
+    {
+      "stage": "judge-c2",
+      "type": "judge",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-judge",
+      "cycle": 2,
+      "ok": true
+    },
+    {
+      "stage": "verify-a1",
+      "type": "verify",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-verifier",
+      "ok": false
+    },
+    {
+      "stage": "fix-verify-a1-a1",
+      "type": "fix",
+      "model": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-fixer"
+    },
+    {
+      "stage": "gate-fix-verify-a1-a1",
+      "type": "gate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-gate",
+      "ok": true
+    },
+    {
+      "stage": "verify-a2",
+      "type": "verify",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-verifier",
+      "ok": true
+    },
+    {
+      "stage": "pr",
+      "type": "pr",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-pr"
+    }
+  ],
+  "resumed_from": null,
+  "hydrated_stages": [],
+  "tokens_total": 5931207,
+  "pr": {
+    "pr_url": "https://github.com/acme/web-console/pull/93",
+    "branch": "shipit/session-expiry-warning",
+    "base": "main",
+    "title": "Warn before session expiry and allow staying signed in",
+    "commit_sha": "94a04214cb71e690940e4f7174dc231a83fe4ce3"
+  },
+  "plan": {
+    "summary": "Schedule a warning from the session's expiry, show a dialog with a countdown, refresh on Stay signed in, sign out at expiry.",
+    "pr_summary": "Users now get a warning dialog two minutes before their session expires. They can stay signed in without losing their place; otherwise they are signed out at expiry with a clear reason on the login page.",
+    "commit_subject": "Warn before session expiry and allow staying signed in",
+    "acceptance_criteria": [
+      "A warning dialog appears 120 seconds before the session expires",
+      "Choosing Stay signed in refreshes the session without a page reload",
+      "If the user does nothing, they are signed out at expiry and sent to /login?reason=expired",
+      "The countdown is announced to screen readers once, not every second"
+    ],
+    "must_not_change": [
+      "The refresh token is never readable from JavaScript",
+      "Login and logout flows"
+    ],
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Expose expiresAt from AuthProvider",
+        "files": [
+          "src/auth/AuthProvider.tsx",
+          "src/auth/session.ts"
+        ],
+        "steps": [
+          "Compute expiresAt from the session response"
+        ],
+        "verification": "npm test -- auth",
+        "consumes": [],
+        "produces": [
+          "useSession().expiresAt"
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Add the SessionExpiryDialog with a countdown",
+        "files": [
+          "src/auth/SessionExpiryDialog.tsx",
+          "src/auth/SessionExpiryDialog.test.tsx"
+        ],
+        "steps": [
+          "Open at expiresAt - 120 s",
+          "Announce once via a polite live region"
+        ],
+        "verification": "npm test -- SessionExpiry",
+        "consumes": [
+          "useSession().expiresAt"
+        ],
+        "produces": [
+          "SessionExpiryDialog"
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Sign out at expiry and redirect with a reason",
+        "files": [
+          "src/router/guards.tsx",
+          "src/pages/Login.tsx"
+        ],
+        "steps": [
+          "Redirect to /login?reason=expired",
+          "Show the reason banner"
+        ],
+        "verification": "npm run e2e -- auth",
+        "consumes": [
+          "SessionExpiryDialog"
+        ],
+        "produces": []
+      }
+    ],
+    "seams": [
+      {
+        "seam": "AuthProvider -> dialog timer",
+        "sides": [
+          "src/auth/AuthProvider.tsx",
+          "src/auth/SessionExpiryDialog.tsx"
+        ]
+      }
+    ],
+    "test_plan": [
+      "Fake timers for the 120 s threshold",
+      "Playwright e2e with a 3-minute test session"
+    ],
+    "decisions": [
+      {
+        "decision": "Timer lives in the dialog, not the provider",
+        "why": "Unmounting the dialog cancels it without provider changes"
+      }
+    ],
+    "open_questions": [],
+    "standards_skills": [],
+    "notes": ""
+  },
+  "impl": {
+    "status": "success",
+    "changed_files": [
+      "src/auth/AuthProvider.tsx",
+      "src/auth/session.ts",
+      "src/auth/AuthProvider.test.tsx",
+      "src/auth/SessionExpiryDialog.tsx",
+      "src/auth/SessionExpiryDialog.test.tsx",
+      "src/App.tsx",
+      "src/router/guards.tsx",
+      "src/pages/Login.tsx",
+      "e2e/auth.spec.ts"
+    ],
+    "diff_summary": "t1: Exposed expiresAt from useSession, computed from the session response's expires_in.\nt2: Added SessionExpiryDialog: opens 120 s before expiresAt, shows a countdown, and refreshes on Stay signed in.\nt3: Signed out at expiry with a redirect to /login?reason=expired and a reason banner on the login page.",
+    "commit_message": "Warn before session expiry and allow staying signed in",
+    "deviations": [],
+    "criteria_unmet": [],
+    "tasks": [
+      {
+        "task": "t1",
+        "status": "success",
+        "changed_files": [
+          "src/auth/AuthProvider.tsx",
+          "src/auth/session.ts",
+          "src/auth/AuthProvider.test.tsx"
+        ],
+        "diff_summary": "Exposed expiresAt from useSession, computed from the session response's expires_in.",
+        "commit_message": "Exposed expiresAt from useSession, computed from the session response's expires_in",
+        "interfaces_produced": [
+          "useSession(): { expiresAt: number | null; refresh(): Promise<void> }"
+        ],
+        "deviations": [],
+        "criteria_unmet": []
+      },
+      {
+        "task": "t2",
+        "status": "success",
+        "changed_files": [
+          "src/auth/SessionExpiryDialog.tsx",
+          "src/auth/SessionExpiryDialog.test.tsx",
+          "src/App.tsx"
+        ],
+        "diff_summary": "Added SessionExpiryDialog: opens 120 s before expiresAt, shows a countdown, and refreshes on Stay signed in.",
+        "commit_message": "Added SessionExpiryDialog: opens 120 s before expiresAt, shows a countdown, and refreshes on Stay signed in",
+        "interfaces_produced": [],
+        "deviations": [],
+        "criteria_unmet": []
+      },
+      {
+        "task": "t3",
+        "status": "success",
+        "changed_files": [
+          "src/router/guards.tsx",
+          "src/pages/Login.tsx",
+          "e2e/auth.spec.ts"
+        ],
+        "diff_summary": "Signed out at expiry with a redirect to /login?reason=expired and a reason banner on the login page.",
+        "commit_message": "Signed out at expiry with a redirect to /login?reason=expired and a reason banner on the login page",
+        "interfaces_produced": [],
+        "deviations": [],
+        "criteria_unmet": []
+      }
+    ]
+  },
+  "deslop": {
+    "removed": [
+      {
+        "file": "src/auth/SessionExpiryDialog.tsx",
+        "what": "useMemo around a constant string",
+        "kind": "over-engineering"
+      },
+      {
+        "file": "src/auth/SessionExpiryDialog.tsx",
+        "what": "Console.log left in the countdown effect",
+        "kind": "debug"
+      },
+      {
+        "file": "src/auth/AuthProvider.tsx",
+        "what": "try/catch that rethrew the same error",
+        "kind": "defensive"
+      },
+      {
+        "file": "src/pages/Login.tsx",
+        "what": "Commented-out banner variant",
+        "kind": "dead-code"
+      }
+    ],
+    "left_alone": [
+      {
+        "file": "src/router/guards.tsx",
+        "why": "The nested ternary matches the other guards in the file"
+      }
+    ],
+    "net_lines_delta": -17,
+    "changed_files": [
+      "src/auth/SessionExpiryDialog.tsx",
+      "src/auth/AuthProvider.tsx",
+      "src/pages/Login.tsx"
+    ],
+    "behavior_preserved": true
+  },
+  "testDeslop": {
+    "removed": [
+      {
+        "file": "src/auth/SessionExpiryDialog.test.tsx",
+        "test": "renders without crashing",
+        "why": "Every other test in the file renders the dialog",
+        "level": "unit"
+      },
+      {
+        "file": "src/auth/SessionExpiryDialog.test.tsx",
+        "test": "matches snapshot",
+        "why": "Snapshot of static markup; breaks on any copy change and proves nothing",
+        "level": "unit"
+      }
+    ],
+    "kept": [
+      {
+        "file": "e2e/auth.spec.ts",
+        "why": "Only test that drives the real refresh endpoint"
+      },
+      {
+        "file": "src/auth/SessionExpiryDialog.test.tsx",
+        "why": "Fake-timer test pins the 120 s threshold"
+      }
+    ],
+    "renamed": [],
+    "observations": [],
+    "tests_removed": 2,
+    "changed_files": [
+      "src/auth/SessionExpiryDialog.test.tsx"
+    ],
+    "gate_still_green": true
+  },
+  "reviews": [
+    {
+      "lens": "standards",
+      "findings": [
+        {
+          "file": "src/auth/SessionExpiryDialog.tsx",
+          "line": 31,
+          "severity": "minor",
+          "quote": "setInterval(() => setLeft(l => l - 1), 1000)",
+          "what": "Countdown keeps its own counter instead of deriving from expiresAt, so it drifts in background tabs",
+          "fix": "Derive remaining seconds from expiresAt - Date.now() each tick"
+        }
+      ],
+      "coverage_notes": "Read the newest patch, then the nearest existing file of each kind it touches. Checked naming, error wrapping, package layout and test structure against the repo's own conventions."
+    },
+    {
+      "lens": "criteria",
+      "findings": [
+        {
+          "file": "src/auth/SessionExpiryDialog.tsx",
+          "line": 44,
+          "severity": "blocker",
+          "quote": "<span aria-live=\"polite\">{left}s</span>",
+          "what": "The live region contains the ticking number, so screen readers announce every second - criterion 4 is unmet",
+          "fix": "Announce once on open; keep the visible countdown outside the live region"
+        }
+      ],
+      "coverage_notes": "Mapped each acceptance criterion and must-not-change invariant to the code that satisfies it, quoting the line."
+    },
+    {
+      "lens": "correctness",
+      "findings": [
+        {
+          "file": "src/auth/AuthProvider.tsx",
+          "line": 58,
+          "severity": "major",
+          "quote": "refresh().then(setSession)",
+          "what": "Two tabs choosing Stay signed in race two refreshes; the second uses a rotated refresh token and signs both tabs out",
+          "fix": "Coordinate refreshes across tabs with a BroadcastChannel lock"
+        },
+        {
+          "file": "src/auth/SessionExpiryDialog.tsx",
+          "line": 27,
+          "severity": "major",
+          "quote": "const warnAt = expiresAt - 120_000",
+          "what": "A session shorter than 120 s opens the dialog immediately with a negative countdown",
+          "fix": "Clamp to zero and skip the dialog when the session is already inside the window"
+        }
+      ],
+      "coverage_notes": "Walked null, empty, duplicate and concurrent inputs through every changed function and every caller of a changed signature."
+    },
+    {
+      "lens": "security",
+      "findings": [
+        {
+          "file": "src/auth/session.ts",
+          "line": 15,
+          "severity": "minor",
+          "quote": "localStorage.setItem('session_expires_at', ...)",
+          "what": "Expiry timestamp written to localStorage is readable by any script on the origin",
+          "fix": "Keep it in memory; it is re-derived on load"
+        }
+      ],
+      "coverage_notes": "Checked the new surface for authorization, input bounds, secrets in logs and data exposure in error bodies."
+    },
+    {
+      "lens": "criteria",
+      "findings": [],
+      "coverage_notes": "Criterion 4 now met: the live region text is static and set once on open."
+    },
+    {
+      "lens": "correctness",
+      "findings": [
+        {
+          "file": "src/auth/refreshLock.ts",
+          "line": 31,
+          "severity": "major",
+          "quote": "channel.onmessage = handle",
+          "what": "The BroadcastChannel is never closed when the provider unmounts, leaking a listener per remount in tests and in StrictMode",
+          "fix": "Close the channel in the effect cleanup"
+        }
+      ],
+      "coverage_notes": "Walked null, empty, duplicate and concurrent inputs through every changed function and every caller of a changed signature."
+    },
+    {
+      "lens": "security",
+      "findings": [],
+      "coverage_notes": "Lock messages carry no token material."
+    },
+    {
+      "lens": "correctness",
+      "findings": [],
+      "coverage_notes": "Channel lifecycle now matches the provider's mount lifecycle."
+    }
+  ],
+  "judge": {
+    "pass": true,
+    "scores": {
+      "criteria_met": 0.94,
+      "correctness": 0.9,
+      "fits_codebase": 0.87,
+      "simplicity": 0.82,
+      "test_value": 0.84
+    },
+    "must_fix": [],
+    "deferred": [
+      {
+        "what": "Expiry timestamp written to localStorage is readable by any script",
+        "why": "Not a secret, but worth removing; low risk"
+      }
+    ],
+    "dropped": [],
+    "recheck_lenses": [],
+    "rationale": "The leak fix landed as asked. Pass."
+  },
+  "fixes": [
+    {
+      "resolutions": [
+        {
+          "item": "Announce the warning once",
+          "action": "fixed",
+          "detail": "Unchanged from attempt 1.",
+          "evidence": "SessionExpiryDialog.tsx:40-52"
+        },
+        {
+          "item": "Serialize refreshes across tabs",
+          "action": "fixed",
+          "detail": "Typed the channel messages with a parse guard.",
+          "evidence": "refreshLock.ts:12-24"
+        },
+        {
+          "item": "Clamp the warning time",
+          "action": "fixed",
+          "detail": "Unchanged from attempt 1.",
+          "evidence": "SessionExpiryDialog.tsx:27"
+        }
+      ],
+      "out_of_scope_observations": [],
+      "changed_files": [
+        "src/auth/refreshLock.ts"
+      ]
+    },
+    {
+      "resolutions": [
+        {
+          "item": "Close the BroadcastChannel in the effect cleanup",
+          "action": "fixed",
+          "detail": "Cleanup now closes the channel.",
+          "evidence": "refreshLock.ts:38"
+        }
+      ],
+      "out_of_scope_observations": [],
+      "changed_files": [
+        "src/auth/refreshLock.ts"
+      ]
+    },
+    {
+      "resolutions": [
+        {
+          "item": "Dialog opens at 60 s instead of 120 s",
+          "action": "fixed",
+          "detail": "session.ts now derives expiresAt from issued_at + expires_in * 1000 in every branch.",
+          "evidence": "session.ts:22-29; new unit test with issued_at present"
+        }
+      ],
+      "out_of_scope_observations": [],
+      "changed_files": [
+        "src/auth/session.ts",
+        "src/auth/AuthProvider.test.tsx"
+      ]
+    }
+  ],
+  "verify": {
+    "evidence_dir": "/home/dev/.shipit/runs/20261117-111840/verify/",
+    "passed": true,
+    "doctor_ok": true,
+    "verdicts": [
+      {
+        "criterion": "A warning dialog appears 120 seconds before the session expires",
+        "verdict": "proven",
+        "evidence_file": "verify/warning-timing.txt",
+        "observed": "Dialog opened at 120 s remaining on three runs"
+      },
+      {
+        "criterion": "Choosing Stay signed in refreshes the session without a page reload",
+        "verdict": "proven",
+        "evidence_file": "verify/refresh.har",
+        "observed": "Stay signed in issued one POST /api/session/refresh; URL and form state unchanged"
+      },
+      {
+        "criterion": "If the user does nothing, they are signed out at expiry and sent to /login?reason=expired",
+        "verdict": "proven",
+        "evidence_file": "verify/expired.png",
+        "observed": "Idle until expiry landed on /login?reason=expired with the banner"
+      },
+      {
+        "criterion": "The countdown is announced to screen readers once, not every second",
+        "verdict": "proven",
+        "evidence_file": "verify/sr-transcript.txt",
+        "observed": "VoiceOver transcript shows one announcement"
+      }
+    ],
+    "notes": "Rebuilt and re-drove every criterion after the fix."
+  },
+  "scores": {
+    "criteria_met": 0.94,
+    "correctness": 0.9,
+    "fits_codebase": 0.87,
+    "simplicity": 0.82,
+    "test_value": 0.84
+  },
+  "verify_fix_concerns": []
+}

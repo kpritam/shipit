@@ -1,0 +1,22 @@
+{
+  "lens": "correctness",
+  "findings": [
+    {
+      "file": "internal/idempotency/store.go",
+      "line": 54,
+      "severity": "blocker",
+      "quote": "if _, found, _ := s.Lookup(ctx, m, k); !found { s.Save(ctx, rec) }",
+      "what": "Two concurrent requests with the same key can both miss Lookup and both create a refund before either saves its record",
+      "fix": "Insert the key first with ON CONFLICT DO NOTHING and only proceed when the insert won"
+    },
+    {
+      "file": "internal/api/middleware.go",
+      "line": 52,
+      "severity": "major",
+      "quote": "sum := sha256.Sum256(body)",
+      "what": "Body hash is over raw bytes, so a retry that reorders JSON keys gets 422 instead of a replay",
+      "fix": "Canonicalize the JSON before hashing"
+    }
+  ],
+  "coverage_notes": "Walked null, empty, duplicate and concurrent inputs through every changed function and every caller of a changed signature."
+}

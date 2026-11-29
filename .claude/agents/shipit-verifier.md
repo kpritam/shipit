@@ -2,7 +2,7 @@
 name: shipit-verifier
 description: Proves a Shipit pipeline change against its acceptance criteria by driving the real running application and capturing evidence. Reports a per-criterion verdict backed by artifacts. Never edits code.
 model: sonnet
-effort: xhigh
+effort: high
 maxTurns: 80
 tools: Read, Grep, Glob, Bash, Skill, Write
 disallowedTools: Edit, NotebookEdit

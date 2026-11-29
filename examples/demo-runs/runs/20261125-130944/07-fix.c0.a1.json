@@ -1,0 +1,20 @@
+{
+  "resolutions": [
+    {
+      "item": "Debounce file events before reloading",
+      "action": "rejected",
+      "detail": "Already debounced: watcher.rs:14 wraps the watcher in notify-debouncer-full with a 500 ms window; line 22 iterates the debounced channel.",
+      "evidence": "watcher.rs:14-22; test reload_once_per_save"
+    },
+    {
+      "item": "Log the rejected path and parse error at warn",
+      "action": "fixed",
+      "detail": "warn!(path = %p.display(), error = %e, \"rejected tokenizer config\")",
+      "evidence": "watcher.rs:49"
+    }
+  ],
+  "out_of_scope_observations": [],
+  "changed_files": [
+    "crates/indexer/src/watcher.rs"
+  ]
+}

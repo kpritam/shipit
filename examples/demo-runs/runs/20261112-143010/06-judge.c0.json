@@ -1,0 +1,33 @@
+{
+  "pass": true,
+  "scores": {
+    "criteria_met": 0.95,
+    "correctness": 0.91,
+    "fits_codebase": 0.9,
+    "simplicity": 0.89,
+    "test_value": 0.85
+  },
+  "must_fix": [],
+  "deferred": [
+    {
+      "what": "Dead-letter transition emits no metric, so nobody is alerted",
+      "why": "Alerting belongs with the on-call runbook change; noted in the PR"
+    },
+    {
+      "what": "Magic number 8 for the attempt limit",
+      "why": "Used once; a constant is nicer but changes nothing"
+    }
+  ],
+  "dropped": [
+    {
+      "what": "Jitter uses the global math/rand source, which may be unseeded",
+      "why": "Factually wrong on Go 1.24: the global source is seeded randomly at startup"
+    },
+    {
+      "what": "Scheduler reads time.Now directly, may make fake-clock tests flaky",
+      "why": "Factually wrong: worker.go:41 is the clock.Clock wrapper; the reviewer read the old constructor"
+    }
+  ],
+  "recheck_lenses": [],
+  "rationale": "Sound change that meets every criterion. Both unknown findings are refuted by the code itself, so they are dropped with the line that refutes them."
+}

@@ -1,0 +1,14 @@
+{
+  "status": "success",
+  "changed_files": [
+    "internal/refunds/service.go",
+    "internal/refunds/service_test.go"
+  ],
+  "diff_summary": "Summed prior refunds inside the CreateRefund transaction and returned ErrExceedsCapture when the request would exceed the captured amount.",
+  "commit_message": "Summed prior refunds inside the CreateRefund transaction and returned ErrExceedsCapture when the request would exceed the captured amount",
+  "interfaces_produced": [
+    "refunds.ErrExceedsCapture"
+  ],
+  "deviations": [],
+  "criteria_unmet": []
+}

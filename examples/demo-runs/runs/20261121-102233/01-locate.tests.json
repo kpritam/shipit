@@ -1,0 +1,15 @@
+{
+  "axis": "tests",
+  "files": [
+    {
+      "path": "internal/api/contract_test.go",
+      "why": "Fails on any undocumented status code"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [
+    "internal/api/refunds_test.go",
+    "internal/api/contract_test.go"
+  ],
+  "gaps": []
+}

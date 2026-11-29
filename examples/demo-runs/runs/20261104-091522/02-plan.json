@@ -1,0 +1,86 @@
+{
+  "summary": "Store a hash of each keyed refund request with its response, replay it on a matching retry, reject a key reused with a different body.",
+  "pr_summary": "Clients can now send an Idempotency-Key header on POST /v1/refunds. A retry with the same key and body gets the original response back; a different body under the same key is rejected with 422. Keys expire after 24 hours.",
+  "commit_subject": "Add Idempotency-Key support to POST /v1/refunds",
+  "acceptance_criteria": [
+    "A repeated POST /v1/refunds with the same Idempotency-Key and body returns the original 201 response and creates no second refund",
+    "The same Idempotency-Key with a different request body returns 422 with error code idempotency_key_reused",
+    "Idempotency keys expire after 24 hours and the nightly sweeper purges them",
+    "Requests without an Idempotency-Key header behave exactly as before"
+  ],
+  "must_not_change": [
+    "The response shape of POST /v1/refunds for requests without the header",
+    "The refunds table schema"
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Add idempotency_keys table and store",
+      "files": [
+        "db/migrations/0042_idempotency_keys.sql",
+        "internal/idempotency/store.go",
+        "internal/idempotency/store_test.go"
+      ],
+      "steps": [
+        "Create idempotency_keys(merchant_id, key, request_hash, response_status, response_body, created_at)",
+        "Add Lookup and Save on a Store type backed by sqlc",
+        "Add the table to the nightly sweeper with a 24h TTL"
+      ],
+      "verification": "go test ./internal/idempotency/...",
+      "consumes": [],
+      "produces": [
+        "idempotency.Store",
+        "idempotency.Record"
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Wire the Idempotency-Key header into POST /v1/refunds",
+      "files": [
+        "internal/api/middleware.go",
+        "internal/api/refunds.go",
+        "api/openapi.yaml",
+        "internal/api/refunds_test.go"
+      ],
+      "steps": [
+        "Add an Idempotent middleware that hashes the body and consults idempotency.Store",
+        "Replay the stored response on a hit, return 422 idempotency_key_reused on a hash mismatch",
+        "Document the header and the 422 in openapi.yaml"
+      ],
+      "verification": "go test ./internal/api/...",
+      "consumes": [
+        "idempotency.Store"
+      ],
+      "produces": [
+        "api.Idempotent"
+      ]
+    }
+  ],
+  "seams": [
+    {
+      "seam": "middleware -> idempotency.Store",
+      "sides": [
+        "internal/api/middleware.go",
+        "internal/idempotency/store.go"
+      ]
+    }
+  ],
+  "test_plan": [
+    "Store tests against Testcontainers Postgres",
+    "Handler tests for hit, miss, mismatch and no-header paths",
+    "Contract test picks up the new 422 automatically"
+  ],
+  "decisions": [
+    {
+      "decision": "Scope the middleware to POST /v1/refunds only",
+      "why": "The task names one endpoint; other writers can opt in later"
+    },
+    {
+      "decision": "Hash the raw request body with SHA-256",
+      "why": "Matches how the webhook signer already hashes payloads"
+    }
+  ],
+  "open_questions": [],
+  "standards_skills": [],
+  "notes": ""
+}

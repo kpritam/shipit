@@ -1,0 +1,14 @@
+{
+  "status": "success",
+  "changed_files": [
+    "internal/webhooks/backoff.go",
+    "internal/webhooks/backoff_test.go"
+  ],
+  "diff_summary": "Added NextDelay with a 30 s base, 1 h cap and full jitter, plus a table test of its bounds.",
+  "commit_message": "Added NextDelay with a 30 s base, 1 h cap and full jitter, plus a table test of its bounds",
+  "interfaces_produced": [
+    "webhooks.NextDelay(attempt int, rnd func() float64) time.Duration"
+  ],
+  "deviations": [],
+  "criteria_unmet": []
+}

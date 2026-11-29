@@ -1,0 +1,14 @@
+{
+  "axis": "surface",
+  "files": [
+    {
+      "path": "db/migrations",
+      "why": "deliveries table needs attempt_count and next_attempt_at"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [],
+  "gaps": [
+    "No metric for dead-lettered deliveries"
+  ]
+}

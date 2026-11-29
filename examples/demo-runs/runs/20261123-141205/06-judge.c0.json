@@ -1,0 +1,40 @@
+{
+  "pass": false,
+  "scores": {
+    "criteria_met": 0.8,
+    "correctness": 0.66,
+    "fits_codebase": 0.84,
+    "simplicity": 0.86,
+    "test_value": 0.78
+  },
+  "must_fix": [
+    {
+      "file": "internal/ratelimit/limiter.go",
+      "change": "Make sorted-set members unique per request",
+      "why": "Bursts are under-counted exactly when the limit matters",
+      "raised_by": [
+        "correctness"
+      ]
+    },
+    {
+      "file": "internal/api/middleware.go",
+      "change": "Key the limiter on the authenticated merchant, not a client header",
+      "why": "A client can spread load across invented merchant ids",
+      "raised_by": [
+        "security"
+      ]
+    }
+  ],
+  "deferred": [
+    {
+      "what": "A Redis outage fails open, removing the limit entirely",
+      "why": "Fail-open matches the existing cache policy; changing it needs an availability decision"
+    }
+  ],
+  "dropped": [],
+  "recheck_lenses": [
+    "correctness",
+    "security"
+  ],
+  "rationale": "Two real defects in the counting and the key. The fail-open policy is a product decision and is deferred."
+}

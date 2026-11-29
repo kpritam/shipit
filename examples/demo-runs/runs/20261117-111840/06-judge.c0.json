@@ -1,0 +1,50 @@
+{
+  "pass": false,
+  "scores": {
+    "criteria_met": 0.7,
+    "correctness": 0.62,
+    "fits_codebase": 0.84,
+    "simplicity": 0.81,
+    "test_value": 0.76
+  },
+  "must_fix": [
+    {
+      "file": "src/auth/SessionExpiryDialog.tsx",
+      "change": "Announce the warning once and keep the ticking countdown outside the live region",
+      "why": "Criterion 4 is unmet as written",
+      "raised_by": [
+        "criteria"
+      ]
+    },
+    {
+      "file": "src/auth/AuthProvider.tsx",
+      "change": "Serialize refreshes across tabs with a BroadcastChannel lock",
+      "why": "Two tabs signing each other out is worse than no warning at all",
+      "raised_by": [
+        "correctness"
+      ]
+    },
+    {
+      "file": "src/auth/SessionExpiryDialog.tsx",
+      "change": "Clamp the warning time and skip the dialog inside the window",
+      "why": "Negative countdown on short sessions",
+      "raised_by": [
+        "correctness",
+        "standards"
+      ]
+    }
+  ],
+  "deferred": [
+    {
+      "what": "Expiry timestamp written to localStorage is readable by any script",
+      "why": "Not a secret, but worth removing; low risk"
+    }
+  ],
+  "dropped": [],
+  "recheck_lenses": [
+    "criteria",
+    "correctness",
+    "security"
+  ],
+  "rationale": "One unmet criterion and two real correctness defects. All three are confined to the dialog and the provider."
+}

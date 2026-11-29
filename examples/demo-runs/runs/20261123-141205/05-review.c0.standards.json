@@ -1,0 +1,5 @@
+{
+  "lens": "standards",
+  "findings": [],
+  "coverage_notes": "Read the newest patch, then the nearest existing file of each kind it touches. Checked naming, error wrapping, package layout and test structure against the repo's own conventions."
+}

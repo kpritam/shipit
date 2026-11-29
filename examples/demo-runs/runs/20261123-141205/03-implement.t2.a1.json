@@ -1,0 +1,15 @@
+{
+  "status": "success",
+  "changed_files": [
+    "internal/api/middleware.go",
+    "internal/api/routes.go",
+    "db/migrations/0044_merchant_rate_limit.sql",
+    "api/openapi.yaml",
+    "internal/api/charges_test.go"
+  ],
+  "diff_summary": "Applied the limiter to POST /v1/charges with a per-merchant limit from merchant_settings and a 429 with Retry-After.",
+  "commit_message": "Applied the limiter to POST /v1/charges with a per-merchant limit from merchant_settings and a 429 with Retry-After",
+  "interfaces_produced": [],
+  "deviations": [],
+  "criteria_unmet": []
+}

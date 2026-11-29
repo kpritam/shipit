@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "command": "cargo test --workspace",
+  "failures": [],
+  "total_failures": 0,
+  "log_path": "/home/dev/.shipit/runs/20261125-130944/gates/04-post-test-deslop.log",
+  "tree_fingerprint": "8b52b9d953ae76b4e543499512d78b812d3e70ca61c7509c18aa1752fd8c7d97"
+}

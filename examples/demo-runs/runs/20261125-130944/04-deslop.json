@@ -1,0 +1,15 @@
+{
+  "removed": [
+    {
+      "file": "crates/indexer/src/watcher.rs",
+      "what": "Logging the same error twice",
+      "kind": "redundant"
+    }
+  ],
+  "left_alone": [],
+  "net_lines_delta": -2,
+  "changed_files": [
+    "crates/indexer/src/watcher.rs"
+  ],
+  "behavior_preserved": true
+}

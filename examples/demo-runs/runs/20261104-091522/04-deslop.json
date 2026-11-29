@@ -1,0 +1,31 @@
+{
+  "removed": [
+    {
+      "file": "internal/idempotency/store.go",
+      "what": "Comment restating the function name above Lookup",
+      "kind": "comment"
+    },
+    {
+      "file": "internal/api/middleware.go",
+      "what": "Unused bodyLen variable left from an earlier draft",
+      "kind": "dead-code"
+    },
+    {
+      "file": "internal/api/middleware.go",
+      "what": "Defensive nil check on a value the router guarantees",
+      "kind": "defensive"
+    }
+  ],
+  "left_alone": [
+    {
+      "file": "internal/sweeper/sweeper.go",
+      "why": "The long switch mirrors every other table the sweeper owns"
+    }
+  ],
+  "net_lines_delta": -9,
+  "changed_files": [
+    "internal/idempotency/store.go",
+    "internal/api/middleware.go"
+  ],
+  "behavior_preserved": true
+}

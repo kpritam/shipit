@@ -1,0 +1,18 @@
+{
+  "removed": [],
+  "kept": [
+    {
+      "file": "internal/webhooks/backoff_test.go",
+      "why": "Bounds table is the only check of the cap"
+    },
+    {
+      "file": "internal/webhooks/worker_test.go",
+      "why": "Fake-clock test is the only end-to-end check of the schedule"
+    }
+  ],
+  "renamed": [],
+  "observations": [],
+  "tests_removed": 0,
+  "changed_files": [],
+  "gate_still_green": true
+}

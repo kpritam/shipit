@@ -1,0 +1,7 @@
+{
+  "pr_url": "https://github.com/acme/web-console/pull/88",
+  "branch": "shipit/invoices-csv-export",
+  "base": "main",
+  "title": "Add CSV export to the invoices table",
+  "commit_sha": "12d4ae726d8d4b983642a8463fea176247c9b585"
+}

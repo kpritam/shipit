@@ -1,0 +1,5 @@
+{
+  "lens": "criteria",
+  "findings": [],
+  "coverage_notes": "All four criteria map to code: replay at middleware.go:61, mismatch 422 at middleware.go:74, TTL at sweeper.go:118, no-header passthrough at middleware.go:43."
+}

@@ -1,0 +1,14 @@
+{
+  "resolutions": [
+    {
+      "item": "Close the BroadcastChannel in the effect cleanup",
+      "action": "fixed",
+      "detail": "Cleanup now closes the channel.",
+      "evidence": "refreshLock.ts:38"
+    }
+  ],
+  "out_of_scope_observations": [],
+  "changed_files": [
+    "src/auth/refreshLock.ts"
+  ]
+}

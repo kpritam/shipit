@@ -1,0 +1,12 @@
+{
+  "status": "success",
+  "changed_files": [
+    "internal/api/refunds.go",
+    "internal/api/refunds_test.go"
+  ],
+  "diff_summary": "Mapped ErrExceedsCapture to 422 with error code refund_exceeds_capture.",
+  "commit_message": "Mapped ErrExceedsCapture to 422 with error code refund_exceeds_capture",
+  "interfaces_produced": [],
+  "deviations": [],
+  "criteria_unmet": []
+}

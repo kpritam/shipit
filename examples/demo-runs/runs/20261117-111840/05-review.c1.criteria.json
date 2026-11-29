@@ -1,0 +1,5 @@
+{
+  "lens": "criteria",
+  "findings": [],
+  "coverage_notes": "Criterion 4 now met: the live region text is static and set once on open."
+}

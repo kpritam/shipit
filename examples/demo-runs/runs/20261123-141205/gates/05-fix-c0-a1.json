@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "command": "make check",
+  "failures": [],
+  "total_failures": 0,
+  "log_path": "/home/dev/.shipit/runs/20261123-141205/gates/05-fix-c0-a1.log",
+  "tree_fingerprint": "99a3fae81a8759c6d93b3c5df527eadf67a741b046ee9004f106b8f5d70dd1a6"
+}

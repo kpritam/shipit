@@ -1,0 +1,7 @@
+{
+  "pr_url": "https://github.com/acme/search-indexer/pull/349",
+  "branch": "shipit/tokenizer-hot-reload",
+  "base": "main",
+  "title": "Hot-reload the tokenizer config",
+  "commit_sha": "93b4f544e351f5d5fb2463421dc250dc9c164c77"
+}

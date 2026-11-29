@@ -1,0 +1,10 @@
+{
+  "run_dir_ready": true,
+  "baseline_passed": true,
+  "baseline_failures": [],
+  "baseline_log": "/home/dev/.shipit/runs/20261112-143010/gates/00-baseline.log",
+  "size": "standard",
+  "size_reason": "Scheduler change plus a migration and a new terminal state.",
+  "repo_notes": "Webhook worker lives in internal/webhooks; it polls deliveries every 5 s.",
+  "compile_scope_command": "go vet ./..."
+}

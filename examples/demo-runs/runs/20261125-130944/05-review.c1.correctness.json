@@ -1,0 +1,5 @@
+{
+  "lens": "correctness",
+  "findings": [],
+  "coverage_notes": "Rejection now logged with path and error."
+}

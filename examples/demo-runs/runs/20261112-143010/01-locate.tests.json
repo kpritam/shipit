@@ -1,0 +1,15 @@
+{
+  "axis": "tests",
+  "files": [
+    {
+      "path": "internal/webhooks/worker_test.go",
+      "why": "Uses a fake clock from internal/clock"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [
+    "internal/webhooks/worker_test.go",
+    "internal/webhooks/delivery_test.go"
+  ],
+  "gaps": []
+}

@@ -43,9 +43,19 @@ Source: Anthropic, *Building Effective Agents* — https://www.anthropic.com/eng
   subjective quality judgment — objective triggers remove ambiguity about *when* to escalate.
 - **Fail-fast gating** — order the pipeline so a cheap, near-free, boolean-outcome check (compile, lint,
   a fast test subset) can short-circuit before expensive judgment stages run at all.
+- **Make the strongest tier one knob, not a scattered literal.** In ShipIt the plan, the judge's
+  adjudication and the last escalated attempt all read one `strongModel` value (`opus` by default, `fable`
+  on request). Raising the ceiling for a hard task then changes exactly the adjudicative stages and
+  nothing else.
+- **Keep bookkeeping agents narrow.** An agent that only runs a prepared command (writing an artifact,
+  dumping a directory) still pays for every tool schema and every project instruction it loads, on every
+  turn. Give it its own definition with only the tools it needs and `omitClaudeMd: true` rather than a
+  generic agent. ShipIt's `shipit-recorder` and `shipit-gate` do this.
 
 Sources: Cursor Router (https://www.cursor.com/blog/how-cursor-router-works), Aider Architect/Editor
-(https://aider.chat/2024/09/26/architect.html), FrugalGPT/LLM Cascade (https://arxiv.org/abs/2305.05176).
+(https://aider.chat/2024/09/26/architect.html), FrugalGPT/LLM Cascade (https://arxiv.org/abs/2305.05176),
+Claude Code model configuration (https://code.claude.com/docs/en/model-config) and subagent fields
+(https://code.claude.com/docs/en/sub-agents).
 
 ## 3. Context & state management across turns
 
@@ -137,6 +147,16 @@ Sources: Anthropic multi-agent research system; LangGraph Send
   passed forward. This is what makes it possible to improve prompts from real run history instead of
   anecdote, and to tell "the pipeline made a bad call" apart from "the pipeline made a good call a human
   misunderstood."
+- **Record each stage's identity and verdict where it is written, from values the orchestrator holds.**
+  ShipIt's timeline line and manifest `stage_records` carry model, effort and the stage's own pass/fail,
+  built in the script; only the timestamp comes from the shell, because a replayable script may not read
+  the clock. Attempt and gate counts are tallied the same way.
+- **Take spend from the runtime, not from an estimate.** Per-stage tokens and cost come from Claude Code's
+  OpenTelemetry events (`workflow.run_id`, `agent.name`, `cost_usd`), not from a counter the script
+  splits by guesswork while stages run in parallel.
+
+Sources: Claude Code monitoring (https://code.claude.com/docs/en/monitoring-usage), dynamic workflows
+(https://code.claude.com/docs/en/workflows).
 
 ## Checklist for reviewing a pipeline change
 
@@ -156,3 +176,5 @@ Sources: Anthropic multi-agent research system; LangGraph Send
       putting the identical-across-branches content first?
 - [ ] Is any number in this stage's output computed by an agent that could instead be computed
       deterministically from values already in hand?
+- [ ] Does a new stage's agent exist in `.claude/agents/`, in `.claude-plugin/plugin.json`, and use only
+      frontmatter fields a plugin agent honours (so the plugin and the copy install behave the same)?

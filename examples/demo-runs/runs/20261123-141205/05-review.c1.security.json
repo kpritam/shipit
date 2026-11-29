@@ -1,0 +1,5 @@
+{
+  "lens": "security",
+  "findings": [],
+  "coverage_notes": "Key now comes from the authenticated principal."
+}

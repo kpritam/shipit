@@ -1,0 +1,10 @@
+{
+  "run_dir_ready": true,
+  "baseline_passed": true,
+  "baseline_failures": [],
+  "baseline_log": "/home/dev/.shipit/runs/20261121-102233/gates/00-baseline.log",
+  "size": "standard",
+  "size_reason": "Service rule plus an API error code and contract change.",
+  "repo_notes": "Contract tests compare every handler response against api/openapi.yaml.",
+  "compile_scope_command": "go vet ./..."
+}

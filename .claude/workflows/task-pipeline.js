@@ -199,9 +199,17 @@ const {
   task, specPath = null, planPath = null, runId, runDir, repoPath,
   baseSha = null, baseBranch = 'main', gateCommand, standardsSkill = null,
   resume = false, fromStage = null, stopAfter = null,
+  agentNamespace = '', strongModel = 'opus', startedAt = null,
 } = a
 const missing = ['task', 'runId', 'runDir', 'repoPath', 'gateCommand'].filter(k => !a[k])
 if (missing.length) return { status: 'invalid_args', missing }
+/* Installed as a plugin, every agent definition is scoped under the plugin
+ * name (`shipit:shipit-gate`); copied into .claude/, it is the bare name. The
+ * caller knows which install it is running from and passes the prefix - the
+ * script cannot see the filesystem to find out. */
+if (agentNamespace && !/^[A-Za-z0-9._-]+:$/.test(agentNamespace)) return { status: 'invalid_args', reason: `agentNamespace '${agentNamespace}' must look like 'shipit:' or be empty` }
+if (typeof strongModel !== 'string' || !strongModel) return { status: 'invalid_args', reason: 'strongModel must be a model alias or id, such as opus or fable' }
+const AT = name => `${agentNamespace}${name}`
 
 /* The order resume and --from/--stop-after reason about. A stage's hydration
  * eligibility, and a manual --from's forced live boundary, are both just
@@ -351,6 +359,26 @@ const keep = (stage, value, meta) => { trace.push({ stage, value, meta }); retur
 const dead = stage => ({ __dead: stage })
 const isDead = v => !v || v.__dead
 
+/* One timeline.jsonl line per completed stage. Everything but `at` is known
+ * here, so it is built in JS and only the timestamp comes from the shell - the
+ * script itself may not read the clock (the runtime makes it throw, so a
+ * relaunch can replay it). `ok` is the stage's own boolean verdict where it
+ * has one (gate and verify `passed`, judge `pass`). Older lines carry only
+ * stage and at, and every field added here is optional to a reader. */
+const outcomeOf = value => (typeof value?.passed === 'boolean' ? value.passed : typeof value?.pass === 'boolean' ? value.pass : undefined)
+function timelineLine(stage, path, value, nodeMeta) {
+  const ok = outcomeOf(value)
+  const fields = {
+    stage, event: 'completed', artifact: path,
+    ...(nodeMeta?.type ? { type: nodeMeta.type } : {}),
+    ...(nodeMeta?.model ? { model: nodeMeta.model } : {}),
+    ...(nodeMeta?.effort ? { effort: nodeMeta.effort } : {}),
+    ...(ok === undefined ? {} : { ok }),
+  }
+  const prefix = JSON.stringify(fields).slice(0, -1).replace(/'/g, '')
+  return `printf '%s,"at":"%s"}\\n' '${prefix}' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> ${runDir}/timeline.jsonl\n`
+}
+
 /* record() asked the SAME agent that already answered a schema-forced question
  * to also, as a trailing instruction, recall and retype that answer into a Bash
  * heredoc - competing with whatever the agent already treated as "done", and
@@ -373,14 +401,17 @@ async function persist(path, stage, value, phaseName, nodeMeta) {
   const cmd = xml('command',
     `mkdir -p "$(dirname "${dest}")"\n` +
     `cat > ${dest} <<'SHIPIT_EOF'\n${JSON.stringify(value, null, 2)}\nSHIPIT_EOF\n` +
-    `printf '{"stage":"%s","at":"%s"}\\n' '${stage}' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> ${runDir}/timeline.jsonl\n` +
+    timelineLine(stage, path, value, nodeMeta) +
     (node ? `cat >> ${runDir}/nodes.jsonl <<'SHIPIT_NODE_EOF'\n${JSON.stringify(node)}\nSHIPIT_NODE_EOF\n` : ``) +
     `test -s ${dest} && echo PERSISTED || echo PERSIST_FAILED`) +
     xml('instruction',
       `Run the command above in exactly one Bash tool call, verbatim - it is already complete, there is ` +
       `nothing in it for you to compute, reformat, or fill in. Reply with the single word it prints.`)
   try {
-    const ack = await agent(cmd, { model: 'haiku', effort: 'low', label: `persist:${stage}`, phase: phaseName })
+    /* shipit-recorder carries only Bash and skips CLAUDE.md: persist runs
+     * after nearly every stage, and each call otherwise re-pays the full tool
+     * list and project instructions to run one prepared command. */
+    const ack = await agent(cmd, { agentType: AT('shipit-recorder'), model: 'haiku', effort: 'low', label: `persist:${stage}`, phase: phaseName })
     const ok = typeof ack === 'string' && ack.includes('PERSISTED')
     if (!ok) log(`⚠️ persist could not confirm ${path} written (stage ${stage}) - archive will show it missing`)
     return ok
@@ -443,7 +474,7 @@ async function gate(label, phaseName, target = label) {
       `the tool's own message, and mark any that predate this change as pre_existing.\n\n` +
       `The last line the block above printed is a hash, not log output - copy it verbatim into ` +
       `tree_fingerprint. If it produced nothing, leave tree_fingerprint empty.`),
-    { agentType: 'shipit-gate', model: 'haiku', effort: 'low', schema: GATE, label: `gate:${label}`, phase: phaseName },
+    { agentType: AT('shipit-gate'), model: 'haiku', effort: 'low', schema: GATE, label: `gate:${label}`, phase: phaseName },
   )
   const nodeMeta = { type: 'gate', model: 'haiku', effort: 'low', agentType: 'shipit-gate', target, parentIds: [target] }
   const result = keep(`gate-${label}`, g ?? {
@@ -455,16 +486,17 @@ async function gate(label, phaseName, target = label) {
 }
 
 /* Bounded attempt loop shared by Implement and Fix. Escalates the final
- * attempt to opus, and exits early when two rounds produce byte-identical
- * gate failures - the signal that the loop is spinning, not converging. */
+ * attempt to the strong model (opus unless the caller passed strongModel),
+ * and exits early when two rounds produce byte-identical gate failures - the
+ * signal that the loop is spinning, not converging. */
 async function gatedLoop({ label, phaseName, max, agentType, schema, build, artifact, nodeMeta }) {
   let result = null, lastGate = null, prevKey = null
   for (let n = 1; n <= max; n++) {
     const finalTry = n === max && max > 1
-    if (finalTry) log(`${label}: final attempt - escalating to opus`)
-    const model = finalTry ? 'opus' : 'sonnet'
+    if (finalTry) log(`${label}: final attempt - escalating to ${strongModel}`)
+    const model = finalTry ? strongModel : 'sonnet'
     result = await agent(build(n, lastGate), {
-      agentType, schema, effort: 'xhigh',
+      agentType: AT(agentType), schema, effort: 'xhigh',
       model,
       label: `${label}-a${n}`, phase: phaseName,
     })
@@ -554,7 +586,7 @@ async function reviewLens(lens, plan, phaseName, cycle = 0, parentId = 'deslop-t
       `Report every finding you can support - do not filter, rank, or suppress. A later stage does that, ` +
       `and it can only weigh findings you actually wrote down. Use severity \`unknown\` when you have ` +
       `grounds for suspicion but cannot settle it from what you can see.`),
-    { agentType: 'shipit-reviewer', model: 'sonnet', effort: 'high', schema: REVIEW, label: `review:${lens.key}`, phase: phaseName },
+    { agentType: AT('shipit-reviewer'), model: 'sonnet', effort: 'high', schema: REVIEW, label: `review:${lens.key}`, phase: phaseName },
   )
   const meta = {
     type: 'review', model: 'sonnet', effort: 'high', agentType: 'shipit-reviewer', cycle,
@@ -702,10 +734,47 @@ async function landWorkIfAny(status, extra) {
       `and open a DRAFT pull request against ${baseBranch}. Write the body below to a file and pass it with ` +
       `\`--body-file\` exactly as given.\n\n` +
       xml('wip_body_verbatim', wipBody(status, extra))),
-    { agentType: 'shipit-pr', model: 'haiku', effort: 'low', schema: WIP, label: 'land-wip', phase: 'Archive' },
+    { agentType: AT('shipit-pr'), model: 'haiku', effort: 'low', schema: WIP, label: 'land-wip', phase: 'Archive' },
   )
   if (wip?.landed) log(`stopped work landed as a draft: ${wip.pr_url ?? wip.branch}`)
   return wip
+}
+
+/* Attempt and gate counts, from the labels of what actually ran - a hydrated
+ * stage counts too, since it ran in an earlier invocation of this run. The
+ * difference between an attempt count and its task count is the retries. */
+function attemptCounts() {
+  const n = re => trace.filter(t => re.test(t.stage)).length
+  const gates = trace.filter(t => t.stage.startsWith('gate-'))
+  return {
+    gate_runs: gates.length,
+    gates_failed: gates.filter(g => g.value?.passed === false).length,
+    implement_attempts: n(/^implement-.+-a\d+$/),
+    fix_attempts: n(/^fix-.+-a\d+$/),
+    verify_attempts: n(/^verify-a\d+$/),
+  }
+}
+
+/* One flat record per stage that declared its identity, in run order - the
+ * same facts nodes.jsonl carries, rolled into the manifest so a reader of one
+ * file can see which model and effort every stage ran on and whether it
+ * passed. Token and cost figures are not here: the script has no per-agent
+ * usage to read, and the honest source for them is Claude Code's own
+ * OpenTelemetry events (see README, Observability). */
+function stageRecords() {
+  return trace.filter(t => t.meta).map(t => {
+    const ok = outcomeOf(t.value)
+    return {
+      stage: t.stage,
+      type: t.meta.type ?? null,
+      model: t.meta.model ?? null,
+      effort: t.meta.effort ?? null,
+      agent_type: t.meta.agentType ?? null,
+      ...(t.meta.taskId ? { task_id: t.meta.taskId } : {}),
+      ...(t.meta.cycle != null ? { cycle: t.meta.cycle } : {}),
+      ...(ok === undefined ? {} : { ok }),
+    }
+  })
 }
 
 async function finish(status, extra) {
@@ -714,7 +783,13 @@ async function finish(status, extra) {
   const rollup = {
     schema_version: 1,
     status, run_id: runId, task, repo: repoPath, base_sha: baseSha,
-    gate_command: gateCommand, stages: trace.map(t => t.stage), counts: tally(extra),
+    gate_command: gateCommand, stages: trace.map(t => t.stage),
+    counts: { ...tally(extra), ...attemptCounts() },
+    /* Supplied by the caller: the script may not read the clock itself. */
+    started_at: startedAt,
+    strong_model: strongModel,
+    budget_total: budget.total || null,
+    stage_records: stageRecords(),
     resumed_from: resume ? runDir : null,
     hydrated_stages: hydratedStages,
     /* budget.spent() is a shared, turn-wide counter, not attributable to any one
@@ -817,7 +892,7 @@ if (resume) {
       `    git -C ${repoPath} add -A -N && git -C ${repoPath} diff | shasum -a 256 | cut -d' ' -f1\n\n` +
       `Reply with exactly that output, character for character - no commentary, no code fences, no ` +
       `summarizing. This is a transcription task: copy what the shell printed, do not interpret it.`),
-    { model: 'haiku', effort: 'low', label: 'hydrate', phase: 'Setup' },
+    { agentType: AT('shipit-recorder'), model: 'haiku', effort: 'low', label: 'hydrate', phase: 'Setup' },
   )
   H = parseHydrate(raw)
   keep('hydrate', { files_found: Object.keys(H.files).length, current_fingerprint: H.currentFingerprint })
@@ -950,7 +1025,7 @@ if (!trivial) {
         `Sweep ${repoPath} along your axis only and list the files a planner will need. ` +
         `Confirm every path exists before listing it, and give a one-clause \`why\` naming the symbol, route, ` +
         `table, or annotation you matched. If your axis has no matches, return an empty list and say why in gaps.`),
-      { agentType: 'shipit-locator', model: 'haiku', effort: 'low', schema: LOCATE, label: `locate:${axis.key}`, phase: 'Locate' },
+      { agentType: AT('shipit-locator'), model: 'haiku', effort: 'low', schema: LOCATE, label: `locate:${axis.key}`, phase: 'Locate' },
     )
     /* A dead locator used to just vanish from locatedKeys - the loop below only
      * warns when EVERY axis fails, so one axis dying silently was invisible in
@@ -995,7 +1070,7 @@ const TASK_SHAPE =
 
 phase('Plan')
 const PLAN_META = {
-  type: 'plan', model: (planPath || trivial) ? 'sonnet' : 'opus', effort: 'xhigh', agentType: 'shipit-planner',
+  type: 'plan', model: (planPath || trivial) ? 'sonnet' : strongModel, effort: 'xhigh', agentType: 'shipit-planner',
   parentIds: locatedKeys.length ? locatedKeys.map(k => `locate-${k}`) : ['setup'],
 }
 const cachedPlan = readCache('plan', '02-plan.json')
@@ -1028,7 +1103,7 @@ const plan = cachedPlan ? keep('plan', cachedPlan, PLAN_META) : keep('plan', awa
       TASK_SHAPE + `\n\n` +
       `List in standards_skills the skills a reviewer will apply to this diff, so the implementer works ` +
       `to the same rules it will be judged by.`)),
-  { agentType: 'shipit-planner', model: (planPath || trivial) ? 'sonnet' : 'opus', effort: 'xhigh', schema: PLAN, label: 'plan', phase: 'Plan' },
+  { agentType: AT('shipit-planner'), model: (planPath || trivial) ? 'sonnet' : strongModel, effort: 'xhigh', schema: PLAN, label: 'plan', phase: 'Plan' },
 ), PLAN_META)
 
 if (cachedPlan) { log('resume: plan hydrated from cache'); hydratedStages.push('plan') }
@@ -1234,7 +1309,7 @@ const deslop = cachedDeslop ? keep('deslop', cachedDeslop, DESLOP_META) : keep('
     `cut, the net line delta, and anything deferred. Then run \`${gateCommand}\` and confirm the result is ` +
     `unchanged from before your pass.`) +
   xml('then', snapshot('deslop.patch')),
-  { agentType: 'shipit-deslop', model: 'sonnet', effort: 'medium', schema: DESLOP, label: 'deslop', phase: 'Deslop' },
+  { agentType: AT('shipit-deslop'), model: 'sonnet', effort: 'medium', schema: DESLOP, label: 'deslop', phase: 'Deslop' },
 ), DESLOP_META)
 /* The last implement gate was green or the run would have stopped, so that is
  * the state of the tree until something changes it. A pass that deleted nothing
@@ -1300,7 +1375,7 @@ const testDeslop = cachedTestDeslop ? keep('deslop-tests', cachedTestDeslop, DES
     `Then run \`${gateCommand}\` and confirm it is still green with zero failures. If a cut turns the ` +
     `gate red, that test was load-bearing - revert it and record it under \`kept\`.`) +
   xml('then', snapshot('deslop-tests.patch')),
-  { agentType: 'shipit-test-deslop', model: 'sonnet', effort: 'high', schema: TEST_DESLOP, label: 'deslop-tests', phase: 'Deslop' },
+  { agentType: AT('shipit-test-deslop'), model: 'sonnet', effort: 'high', schema: TEST_DESLOP, label: 'deslop-tests', phase: 'Deslop' },
 ), DESLOP_TESTS_META)
 if (cachedTestDeslop) {
   log('resume: deslop-tests hydrated from cache')
@@ -1399,7 +1474,7 @@ for (let cycle = 0; cycle <= MAX_FIX_CYCLES; cycle++) {
   lastJudgeId = judgeId
   const judgeEscalate = cycle === 0 || (fixes[fixes.length - 1]?.resolutions ?? []).some(r => r.action !== 'fixed')
   const judgeMeta = {
-    type: 'judge', model: judgeEscalate ? 'opus' : 'sonnet', effort: judgeEscalate ? 'max' : 'high',
+    type: 'judge', model: judgeEscalate ? strongModel : 'sonnet', effort: judgeEscalate ? 'max' : 'high',
     agentType: 'shipit-judge', cycle, parentIds: reviewKeys.map(k => `review-${k}-c${cycle}`),
   }
   judge = keep(judgeId, await agent(
@@ -1453,8 +1528,8 @@ for (let cycle = 0; cycle <= MAX_FIX_CYCLES; cycle++) {
      * when the fixer pushed back, because a rejected finding is a real
      * disagreement and that is exactly what the strongest model is for. */
     judgeEscalate
-      ? { agentType: 'shipit-judge', model: 'opus', effort: 'max', schema: JUDGE, label: `judge-c${cycle}`, phase: 'Judge' }
-      : { agentType: 'shipit-judge', model: 'sonnet', effort: 'high', schema: JUDGE, label: `judge-c${cycle}`, phase: 'Judge' },
+      ? { agentType: AT('shipit-judge'), model: strongModel, effort: 'max', schema: JUDGE, label: `judge-c${cycle}`, phase: 'Judge' }
+      : { agentType: AT('shipit-judge'), model: 'sonnet', effort: 'high', schema: JUDGE, label: `judge-c${cycle}`, phase: 'Judge' },
   ), judgeMeta)
 
   if (isDead(judge)) return await finish('blocked', { reason: 'judge returned no result', plan, impl, deslop, testDeslop, reviews: allReviews })
@@ -1587,7 +1662,7 @@ for (let attempt = 1; attempt <= MAX_VERIFY_CYCLES; attempt++) {
       `effect as well as the response - a 201 proves the controller answered, not that a row was ` +
       `committed. Report \`unproven\` with the reason for anything you could not drive; passed is true ` +
       `only when every criterion is proven.`),
-    { agentType: 'shipit-verifier', model: 'sonnet', effort: 'high', schema: VERIFY, label: `verify-a${attempt}`, phase: 'Verify' },
+    { agentType: AT('shipit-verifier'), model: 'sonnet', effort: 'high', schema: VERIFY, label: `verify-a${attempt}`, phase: 'Verify' },
   ), verifyMeta)
 
   if (isDead(verify)) return await finish('blocked', { reason: 'verify stage returned no result', plan, impl, deslop, testDeslop, reviews: allReviews, judge, fixes })
@@ -1678,7 +1753,7 @@ const pr = cachedPr ? keep('pr', cachedPr, PR_META) : keep('pr', await agent(
     `every claim in it is traceable to a recorded artifact, so anything you add or reword is not. ` +
     `Then confirm the PR with \`gh pr view --json url,baseRefName,headRefName\` and report what that ` +
     `command actually returned.`),
-  { agentType: 'shipit-pr', model: 'haiku', effort: 'low', schema: PR, label: 'open-pr', phase: 'PR' },
+  { agentType: AT('shipit-pr'), model: 'haiku', effort: 'low', schema: PR, label: 'open-pr', phase: 'PR' },
 ), PR_META)
 
 if (cachedPr) { log(`resume: this run already opened ${cachedPr.pr_url} - not opening a duplicate`); hydratedStages.push('pr') }

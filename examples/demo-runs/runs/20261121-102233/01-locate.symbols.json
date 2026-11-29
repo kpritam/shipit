@@ -1,0 +1,16 @@
+{
+  "axis": "symbols",
+  "files": [
+    {
+      "path": "internal/refunds/service.go",
+      "why": "CreateRefund validates amounts"
+    }
+  ],
+  "entrypoints": [
+    "refunds.Service.CreateRefund"
+  ],
+  "tests": [
+    "internal/refunds/service_test.go"
+  ],
+  "gaps": []
+}

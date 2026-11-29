@@ -1,0 +1,63 @@
+{
+  "summary": "Sliding-window limiter in Redis keyed by merchant, with the limit read from merchant_settings.",
+  "pr_summary": "POST /v1/charges is now rate limited per merchant, with a configurable limit and a Retry-After header on 429.",
+  "commit_subject": "Rate limit POST /v1/charges per merchant",
+  "acceptance_criteria": [
+    "POST /v1/charges returns 429 with a Retry-After header once a merchant exceeds 100 requests per second",
+    "Limits are per merchant: one merchant at its limit does not slow another",
+    "The limit is configurable per merchant through the existing merchant_settings table"
+  ],
+  "must_not_change": [
+    "Charge creation semantics below the limit"
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Add a Redis sliding-window limiter",
+      "files": [
+        "internal/ratelimit/limiter.go",
+        "internal/ratelimit/limiter_test.go"
+      ],
+      "steps": [
+        "ZADD/ZREMRANGEBYSCORE in one MULTI"
+      ],
+      "verification": "go test ./internal/ratelimit/...",
+      "consumes": [],
+      "produces": [
+        "ratelimit.Limiter"
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Apply the limiter to POST /v1/charges",
+      "files": [
+        "internal/api/middleware.go",
+        "db/migrations/0044_merchant_rate_limit.sql",
+        "api/openapi.yaml"
+      ],
+      "steps": [
+        "Read the limit from merchant_settings",
+        "429 with Retry-After"
+      ],
+      "verification": "go test ./internal/api/...",
+      "consumes": [
+        "ratelimit.Limiter"
+      ],
+      "produces": []
+    }
+  ],
+  "seams": [],
+  "test_plan": [
+    "Limiter tests against Testcontainers Redis",
+    "Handler test for 429 and Retry-After"
+  ],
+  "decisions": [
+    {
+      "decision": "Sliding window rather than token bucket",
+      "why": "Matches the documented 'per second' contract exactly"
+    }
+  ],
+  "open_questions": [],
+  "standards_skills": [],
+  "notes": ""
+}

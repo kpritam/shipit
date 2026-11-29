@@ -1,0 +1,12 @@
+{
+  "axis": "symbols",
+  "files": [
+    {
+      "path": "src/features/palette/CommandPalette.tsx",
+      "why": "Palette component"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [],
+  "gaps": []
+}

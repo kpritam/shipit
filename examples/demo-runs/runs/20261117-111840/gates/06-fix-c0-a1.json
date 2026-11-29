@@ -1,0 +1,16 @@
+{
+  "passed": false,
+  "command": "npm run check",
+  "failures": [
+    {
+      "what": "tsc",
+      "file": "src/auth/refreshLock.ts",
+      "line": 18,
+      "message": "TS2345: Argument of type 'MessageEvent<unknown>' is not assignable to parameter of type 'LockMessage'",
+      "pre_existing": false
+    }
+  ],
+  "total_failures": 1,
+  "log_path": "/home/dev/.shipit/runs/20261117-111840/gates/06-fix-c0-a1.log",
+  "tree_fingerprint": "776bc22dc6289e4fdba5cca35578ec5680f355689a47e11b875ba020f708d5ad"
+}

@@ -1,0 +1,13 @@
+{
+  "status": "success",
+  "changed_files": [
+    "db/migrations/0043_delivery_retry.sql",
+    "internal/webhooks/worker.go",
+    "internal/webhooks/worker_test.go"
+  ],
+  "diff_summary": "Stored attempt_count and next_attempt_at on deliveries and changed the poll query to pick only due rows.",
+  "commit_message": "Stored attempt_count and next_attempt_at on deliveries and changed the poll query to pick only due rows",
+  "interfaces_produced": [],
+  "deviations": [],
+  "criteria_unmet": []
+}

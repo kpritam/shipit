@@ -1,0 +1,13 @@
+{
+  "status": "success",
+  "changed_files": [
+    "src/router/guards.tsx",
+    "src/pages/Login.tsx",
+    "e2e/auth.spec.ts"
+  ],
+  "diff_summary": "Signed out at expiry with a redirect to /login?reason=expired and a reason banner on the login page.",
+  "commit_message": "Signed out at expiry with a redirect to /login?reason=expired and a reason banner on the login page",
+  "interfaces_produced": [],
+  "deviations": [],
+  "criteria_unmet": []
+}

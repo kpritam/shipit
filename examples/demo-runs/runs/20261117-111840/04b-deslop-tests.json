@@ -1,0 +1,33 @@
+{
+  "removed": [
+    {
+      "file": "src/auth/SessionExpiryDialog.test.tsx",
+      "test": "renders without crashing",
+      "why": "Every other test in the file renders the dialog",
+      "level": "unit"
+    },
+    {
+      "file": "src/auth/SessionExpiryDialog.test.tsx",
+      "test": "matches snapshot",
+      "why": "Snapshot of static markup; breaks on any copy change and proves nothing",
+      "level": "unit"
+    }
+  ],
+  "kept": [
+    {
+      "file": "e2e/auth.spec.ts",
+      "why": "Only test that drives the real refresh endpoint"
+    },
+    {
+      "file": "src/auth/SessionExpiryDialog.test.tsx",
+      "why": "Fake-timer test pins the 120 s threshold"
+    }
+  ],
+  "renamed": [],
+  "observations": [],
+  "tests_removed": 2,
+  "changed_files": [
+    "src/auth/SessionExpiryDialog.test.tsx"
+  ],
+  "gate_still_green": true
+}

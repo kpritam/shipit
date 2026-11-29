@@ -1,0 +1,14 @@
+{
+  "lens": "correctness",
+  "findings": [
+    {
+      "file": "internal/ratelimit/limiter.go",
+      "line": 38,
+      "severity": "major",
+      "quote": "member := strconv.FormatInt(now.UnixNano(), 10)",
+      "what": "Two requests in the same nanosecond collapse into one sorted-set member and are counted once",
+      "fix": "Append a random suffix to the member"
+    }
+  ],
+  "coverage_notes": "Walked null, empty, duplicate and concurrent inputs through every changed function and every caller of a changed signature."
+}

@@ -1,0 +1,37 @@
+{
+  "removed": [
+    {
+      "file": "src/auth/SessionExpiryDialog.tsx",
+      "what": "useMemo around a constant string",
+      "kind": "over-engineering"
+    },
+    {
+      "file": "src/auth/SessionExpiryDialog.tsx",
+      "what": "Console.log left in the countdown effect",
+      "kind": "debug"
+    },
+    {
+      "file": "src/auth/AuthProvider.tsx",
+      "what": "try/catch that rethrew the same error",
+      "kind": "defensive"
+    },
+    {
+      "file": "src/pages/Login.tsx",
+      "what": "Commented-out banner variant",
+      "kind": "dead-code"
+    }
+  ],
+  "left_alone": [
+    {
+      "file": "src/router/guards.tsx",
+      "why": "The nested ternary matches the other guards in the file"
+    }
+  ],
+  "net_lines_delta": -17,
+  "changed_files": [
+    "src/auth/SessionExpiryDialog.tsx",
+    "src/auth/AuthProvider.tsx",
+    "src/pages/Login.tsx"
+  ],
+  "behavior_preserved": true
+}

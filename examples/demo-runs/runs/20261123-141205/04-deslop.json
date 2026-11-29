@@ -1,0 +1,15 @@
+{
+  "removed": [
+    {
+      "file": "internal/ratelimit/limiter.go",
+      "what": "Interface with a single implementation and no second caller",
+      "kind": "over-engineering"
+    }
+  ],
+  "left_alone": [],
+  "net_lines_delta": -12,
+  "changed_files": [
+    "internal/ratelimit/limiter.go"
+  ],
+  "behavior_preserved": true
+}

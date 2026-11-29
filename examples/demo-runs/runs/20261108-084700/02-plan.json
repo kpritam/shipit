@@ -1,0 +1,61 @@
+{
+  "summary": "Wrap the store in a BatchWriter that flushes on size or time, and only acknowledge documents after their batch is durable.",
+  "pr_summary": "Embedding writes now go to the vector store in batches of up to 256, cutting round-trips and more than doubling indexing throughput on the bench corpus.",
+  "commit_subject": "Batch embedding writes to the vector store",
+  "acceptance_criteria": [
+    "Embedding writes are flushed in batches of up to 256 vectors or every 200 ms, whichever comes first",
+    "A crash between flushes loses no acknowledged documents",
+    "Indexing throughput on the bench corpus improves by at least 2x"
+  ],
+  "must_not_change": [
+    "The VectorStore trait signature"
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Add BatchWriter with size and time flush",
+      "files": [
+        "crates/indexer/src/batch.rs"
+      ],
+      "steps": [
+        "tokio::select! on size and interval"
+      ],
+      "verification": "cargo test -p indexer",
+      "consumes": [],
+      "produces": [
+        "BatchWriter"
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Acknowledge documents only after their batch flushes",
+      "files": [
+        "crates/indexer/src/pipeline.rs",
+        "crates/indexer/tests/pipeline.rs"
+      ],
+      "steps": [
+        "Return a flush future per document"
+      ],
+      "verification": "cargo test -p indexer",
+      "consumes": [
+        "BatchWriter"
+      ],
+      "produces": []
+    }
+  ],
+  "seams": [],
+  "test_plan": [
+    "Unit tests for both flush triggers",
+    "Crash test that drops the writer mid-batch",
+    "Bench before and after"
+  ],
+  "decisions": [
+    {
+      "decision": "256 and 200 ms defaults",
+      "why": "Matches the vector store's documented sweet spot"
+    }
+  ],
+  "open_questions": [],
+  "standards_skills": [],
+  "notes": ""
+}

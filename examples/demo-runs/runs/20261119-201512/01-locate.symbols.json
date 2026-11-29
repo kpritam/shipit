@@ -1,0 +1,12 @@
+{
+  "axis": "symbols",
+  "files": [
+    {
+      "path": "crates/indexer/src/meta_cache.rs",
+      "why": "Cache with no invalidation on reindex"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [],
+  "gaps": []
+}

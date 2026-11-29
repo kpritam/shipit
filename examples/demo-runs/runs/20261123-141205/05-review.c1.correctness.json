@@ -1,0 +1,5 @@
+{
+  "lens": "correctness",
+  "findings": [],
+  "coverage_notes": "Members are unique; burst test passes."
+}

@@ -1,0 +1,14 @@
+{"stage":"setup","event":"completed","artifact":"00-setup.json","type":"setup","model":"claude-haiku-5-5","effort":"low","at":"2026-11-29T22:46:46Z"}
+{"stage":"locate-tests","event":"completed","artifact":"01-locate.tests.json","type":"locate","model":"claude-haiku-5-5","effort":"low","at":"2026-11-29T22:47:46Z"}
+{"stage":"locate-surface","event":"completed","artifact":"01-locate.surface.json","type":"locate","model":"claude-haiku-5-5","effort":"low","at":"2026-11-29T22:48:01Z"}
+{"stage":"locate-symbols","event":"completed","artifact":"01-locate.symbols.json","type":"locate","model":"claude-haiku-5-5","effort":"low","at":"2026-11-29T22:48:37Z"}
+{"stage":"plan","event":"completed","artifact":"02-plan.json","type":"plan","model":"claude-opus-5-5","effort":"xhigh","at":"2026-11-29T22:52:47Z"}
+{"stage":"implement-t1-a1","event":"completed","artifact":"03-implement.t1.a1.json","type":"implement","model":"claude-sonnet-5-5","effort":"xhigh","at":"2026-11-29T22:57:21Z"}
+{"stage":"gate-implement-t1-a1","event":"completed","artifact":"gates/01-implement-t1-a1.json","type":"gate","model":"claude-haiku-5-5","effort":"low","ok":true,"at":"2026-11-29T22:59:18Z"}
+{"stage":"implement-t2-a1","event":"completed","artifact":"03-implement.t2.a1.json","type":"implement","model":"claude-sonnet-5-5","effort":"xhigh","at":"2026-11-29T23:05:02Z"}
+{"stage":"gate-implement-t2-a1","event":"completed","artifact":"gates/02-implement-t2-a1.json","type":"gate","model":"claude-haiku-5-5","effort":"low","ok":true,"at":"2026-11-29T23:07:34Z"}
+{"stage":"deslop","event":"completed","artifact":"04-deslop.json","type":"deslop","model":"claude-sonnet-5-5","effort":"medium","at":"2026-11-29T23:09:38Z"}
+{"stage":"gate-post-deslop","event":"completed","artifact":"gates/03-post-deslop.json","type":"gate","model":"claude-haiku-5-5","effort":"low","ok":true,"at":"2026-11-29T23:11:16Z"}
+{"stage":"deslop-tests","event":"completed","artifact":"04b-deslop-tests.json","type":"deslop-tests","model":"claude-sonnet-5-5","effort":"high","at":"2026-11-29T23:13:42Z"}
+{"stage":"gate-post-test-deslop","event":"completed","artifact":"gates/04-post-test-deslop.json","type":"gate","model":"claude-haiku-5-5","effort":"low","ok":true,"at":"2026-11-29T23:16:35Z"}
+{"stage":"review-standards-c0","event":"completed","artifact":"05-review.c0.standards.json","type":"review","model":"claude-sonnet-5-5","effort":"high","at":"2026-11-29T23:20:55Z"}

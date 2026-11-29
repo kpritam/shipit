@@ -1,0 +1,14 @@
+{
+  "lens": "security",
+  "findings": [
+    {
+      "file": "src/auth/session.ts",
+      "line": 15,
+      "severity": "minor",
+      "quote": "localStorage.setItem('session_expires_at', ...)",
+      "what": "Expiry timestamp written to localStorage is readable by any script on the origin",
+      "fix": "Keep it in memory; it is re-derived on load"
+    }
+  ],
+  "coverage_notes": "Checked the new surface for authorization, input bounds, secrets in logs and data exposure in error bodies."
+}

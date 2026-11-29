@@ -1,0 +1,7 @@
+{
+  "pr_url": "",
+  "branch": "shipit/fix-batch-size-help-typo",
+  "base": "main",
+  "title": "Fix typo in --max-batch-size help",
+  "commit_sha": "d59f7ccd8d1bdf398c5234621b4602aef29e0b41"
+}

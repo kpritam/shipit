@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "status": "needs_input",
+  "run_id": "20261119-201512",
+  "task": "Fix stale shard metadata after a reindex",
+  "repo": "/home/dev/src/acme/search-indexer",
+  "base_sha": "5923161f18fb72740a8f8354d9a9da8960c84ea8",
+  "gate_command": "cargo test --workspace",
+  "stages": [
+    "setup",
+    "locate-symbols",
+    "locate-surface",
+    "locate-tests",
+    "locate",
+    "plan"
+  ],
+  "counts": {
+    "lenses_run": [],
+    "findings_total": 0,
+    "findings_by_severity": {
+      "blocker": 0,
+      "major": 0,
+      "minor": 0,
+      "unknown": 0
+    },
+    "findings_by_lens": {},
+    "must_fix": 0,
+    "deferred": 0,
+    "dropped": 0,
+    "fix_cycles": 0,
+    "slop_removed": 0,
+    "tests_removed": 0,
+    "tasks_implemented": 0,
+    "criteria_total": 2,
+    "criteria_proven": 0,
+    "gate_runs": 0,
+    "gates_failed": 0,
+    "implement_attempts": 0,
+    "fix_attempts": 0,
+    "verify_attempts": 0
+  },
+  "started_at": "2026-11-19T20:15:12Z",
+  "strong_model": "claude-opus-5-5",
+  "budget_total": null,
+  "stage_records": [
+    {
+      "stage": "setup",
+      "type": "setup",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": null
+    },
+    {
+      "stage": "locate-symbols",
+      "type": "locate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-locator"
+    },
+    {
+      "stage": "locate-surface",
+      "type": "locate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-locator"
+    },
+    {
+      "stage": "locate-tests",
+      "type": "locate",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "agent_type": "shipit-locator"
+    },
+    {
+      "stage": "plan",
+      "type": "plan",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "agent_type": "shipit-planner"
+    }
+  ],
+  "resumed_from": null,
+  "hydrated_stages": [],
+  "tokens_total": 412560,
+  "open_questions": [
+    "Aliases can point at both the old and the new index during a dual-write window. Should the swap invalidate metadata for both, or only the old index?",
+    "Is it acceptable to block reads for up to 2 s while metadata refreshes, or must the refresh be lock-free?"
+  ],
+  "plan": {
+    "summary": "Invalidate cached shard metadata when reindex swaps an alias.",
+    "pr_summary": "",
+    "commit_subject": "Invalidate shard metadata on alias swap",
+    "acceptance_criteria": [
+      "After a reindex, queries see the new index's shard count within 1 s",
+      "No query fails during the alias swap"
+    ],
+    "must_not_change": [
+      "Alias swap stays atomic"
+    ],
+    "tasks": [],
+    "seams": [],
+    "test_plan": [],
+    "decisions": [],
+    "open_questions": [
+      "Aliases can point at both the old and the new index during a dual-write window. Should the swap invalidate metadata for both, or only the old index?",
+      "Is it acceptable to block reads for up to 2 s while metadata refreshes, or must the refresh be lock-free?"
+    ],
+    "standards_skills": [],
+    "notes": "Both answers change the design; stopping rather than guessing."
+  }
+}

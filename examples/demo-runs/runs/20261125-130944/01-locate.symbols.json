@@ -1,0 +1,12 @@
+{
+  "axis": "symbols",
+  "files": [
+    {
+      "path": "crates/indexer/src/tokenizer.rs",
+      "why": "Tokenizer::from_config"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [],
+  "gaps": []
+}

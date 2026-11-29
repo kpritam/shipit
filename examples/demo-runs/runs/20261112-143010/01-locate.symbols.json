@@ -1,0 +1,20 @@
+{
+  "axis": "symbols",
+  "files": [
+    {
+      "path": "internal/webhooks/worker.go",
+      "why": "Poll loop that picks due deliveries"
+    },
+    {
+      "path": "internal/webhooks/delivery.go",
+      "why": "Delivery state machine"
+    }
+  ],
+  "entrypoints": [
+    "webhooks.Worker.Run"
+  ],
+  "tests": [
+    "internal/webhooks/worker_test.go"
+  ],
+  "gaps": []
+}

@@ -1,0 +1,16 @@
+{
+  "passed": false,
+  "command": "make check",
+  "failures": [
+    {
+      "what": "contract test",
+      "file": "internal/api/contract_test.go",
+      "line": 58,
+      "message": "POST /v1/refunds returned 422, which openapi.yaml does not document for this operation",
+      "pre_existing": false
+    }
+  ],
+  "total_failures": 1,
+  "log_path": "/home/dev/.shipit/runs/20261121-102233/gates/04-implement-t2-a3.log",
+  "tree_fingerprint": "6b17281c15351a93af8031eb10d68928d4e34f0b39da670bb8c80faee02d2753"
+}

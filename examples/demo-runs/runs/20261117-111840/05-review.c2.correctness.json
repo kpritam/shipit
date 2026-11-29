@@ -1,0 +1,5 @@
+{
+  "lens": "correctness",
+  "findings": [],
+  "coverage_notes": "Channel lifecycle now matches the provider's mount lifecycle."
+}

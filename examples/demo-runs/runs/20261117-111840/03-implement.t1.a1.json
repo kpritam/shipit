@@ -1,0 +1,15 @@
+{
+  "status": "success",
+  "changed_files": [
+    "src/auth/AuthProvider.tsx",
+    "src/auth/session.ts",
+    "src/auth/AuthProvider.test.tsx"
+  ],
+  "diff_summary": "Exposed expiresAt from useSession, computed from the session response's expires_in.",
+  "commit_message": "Exposed expiresAt from useSession, computed from the session response's expires_in",
+  "interfaces_produced": [
+    "useSession(): { expiresAt: number | null; refresh(): Promise<void> }"
+  ],
+  "deviations": [],
+  "criteria_unmet": []
+}

@@ -1,0 +1,20 @@
+{
+  "axis": "surface",
+  "files": [
+    {
+      "path": "internal/api/refunds.go",
+      "why": "Maps service errors to HTTP codes"
+    },
+    {
+      "path": "api/openapi.yaml",
+      "why": "Contract source of truth"
+    }
+  ],
+  "entrypoints": [
+    "POST /v1/refunds"
+  ],
+  "tests": [
+    "internal/api/contract_test.go"
+  ],
+  "gaps": []
+}

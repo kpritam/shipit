@@ -56,9 +56,11 @@ const EMPTY_COUNTS: NonNullable<ManifestCounts> = {
   criteria_proven: 0,
 };
 
-/** `runId` is `YYYYMMDD-HHMMSS`, UTC, and per docs/dashboard-prompt.md the only
- * timestamp trusted anywhere in this app - manifest.json carries no top-level
- * start/finish time at all. Returns null only if the id itself is malformed. */
+/** `runId` is `YYYYMMDD-HHMMSS`, read as UTC. It is the fallback start time for
+ * runs whose manifest has no `started_at`. The skill mints the id with a plain
+ * `date`, which is local time, so on a machine not set to UTC this fallback is
+ * off by the zone offset; `started_at` (from `date -u`) is exact. Returns null
+ * only if the id itself is malformed. */
 export function parseRunIdToIso(runId: string): string | null {
   const m = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$/.exec(runId);
   if (!m) {
@@ -104,7 +106,9 @@ export function buildRun(runId: string, parsed: ParsedRun): Run {
     prNumber,
     task: manifest.task ?? "(task not recorded)",
     status: manifest.status ?? "in_progress",
-    startedAt: parseRunIdToIso(runId),
+    // A caller-supplied ISO time when the run recorded one; otherwise the
+    // run id, which only parses for /shipit's `YYYYMMDD-HHMMSS` ids.
+    startedAt: manifest.started_at ?? parseRunIdToIso(runId),
     finishedAt,
     gateCommand: manifest.gate_command ?? "",
     baseSha: manifest.base_sha ?? "",

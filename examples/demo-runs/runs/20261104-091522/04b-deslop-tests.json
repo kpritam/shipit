@@ -1,0 +1,36 @@
+{
+  "removed": [
+    {
+      "file": "internal/idempotency/store_test.go",
+      "test": "TestRecordFields",
+      "why": "Asserted struct field assignment; the round-trip test already covers every field",
+      "level": "unit"
+    }
+  ],
+  "kept": [
+    {
+      "file": "internal/api/refunds_test.go",
+      "why": "Each case drives a distinct branch of the middleware"
+    },
+    {
+      "file": "internal/idempotency/store_test.go",
+      "why": "TTL purge test is the only check of the sweeper wiring"
+    }
+  ],
+  "renamed": [
+    {
+      "from": "TestIdem1",
+      "to": "TestCreateRefund_ReplaysStoredResponse",
+      "why": "Name now says what the test proves"
+    }
+  ],
+  "observations": [
+    "The handler tests share a fixture builder that could move to testutil later"
+  ],
+  "tests_removed": 1,
+  "changed_files": [
+    "internal/idempotency/store_test.go",
+    "internal/api/refunds_test.go"
+  ],
+  "gate_still_green": true
+}

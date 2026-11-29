@@ -1,0 +1,23 @@
+{
+  "removed": [
+    {
+      "file": "crates/indexer/tests/tokenizer.rs",
+      "test": "watcher_constructs",
+      "why": "Constructing the watcher is exercised by every other test",
+      "level": "integration"
+    }
+  ],
+  "kept": [
+    {
+      "file": "crates/indexer/tests/tokenizer.rs",
+      "why": "Golden-token test pins must-not-change"
+    }
+  ],
+  "renamed": [],
+  "observations": [],
+  "tests_removed": 1,
+  "changed_files": [
+    "crates/indexer/tests/tokenizer.rs"
+  ],
+  "gate_still_green": true
+}

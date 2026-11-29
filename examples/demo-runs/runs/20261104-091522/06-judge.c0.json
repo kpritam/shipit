@@ -1,0 +1,49 @@
+{
+  "pass": false,
+  "scores": {
+    "criteria_met": 0.82,
+    "correctness": 0.55,
+    "fits_codebase": 0.86,
+    "simplicity": 0.8,
+    "test_value": 0.74
+  },
+  "must_fix": [
+    {
+      "file": "internal/idempotency/store.go",
+      "change": "Claim the key with INSERT ... ON CONFLICT DO NOTHING before creating the refund",
+      "why": "The lookup-then-save race creates exactly the duplicate refund this change exists to prevent",
+      "raised_by": [
+        "correctness"
+      ]
+    },
+    {
+      "file": "internal/idempotency/store.go",
+      "change": "Scope idempotency keys by merchant_id in the lookup and the primary key",
+      "why": "A new surface that leaks one merchant's refund response to another",
+      "raised_by": [
+        "security"
+      ]
+    }
+  ],
+  "deferred": [
+    {
+      "what": "Body hash over raw bytes means a retry with reordered JSON keys returns 422",
+      "why": "Every client SDK retries byte-identical bodies; canonical JSON is a separate API decision"
+    },
+    {
+      "what": "Cached response bodies include card last4 in plaintext - PCI scope unclear",
+      "why": "Needs a compliance call from a human, not a bigger diff"
+    }
+  ],
+  "dropped": [
+    {
+      "what": "IdemRepo naming conflicts with the repository convention",
+      "why": "Factually wrong: the reviewer read an earlier draft; the type is already IdempotencyStore"
+    }
+  ],
+  "recheck_lenses": [
+    "correctness",
+    "security"
+  ],
+  "rationale": "The change meets every criterion on the happy path, but the race and the missing merchant scope both defeat its purpose. Both fixes are local to store.go."
+}

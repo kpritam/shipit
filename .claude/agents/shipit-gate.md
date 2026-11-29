@@ -4,7 +4,9 @@ description: Runs a repo's real build/test/lint command for the Shipit pipeline 
 model: haiku
 effort: low
 maxTurns: 15
-tools: Bash, Read, Write
+tools: Bash, Read, Grep
+disallowedTools: Write, Edit, NotebookEdit
+omitClaudeMd: true
 ---
 
 # Shipit gate
@@ -22,11 +24,13 @@ wrong thing and the whole run burns an attempt.
 
 1. Run the exact command you were given. Do not substitute a faster one, do not add flags, do not
    narrow it to the changed files.
-2. Tee the complete output — stdout and stderr — to the log path you were given. Write the raw text,
-   unedited and untruncated.
+2. Redirect the complete output — stdout and stderr — to the log path you were given, exactly as the
+   command block you were handed does. Never tee it: the log on disk is the evidence, and output
+   pulled into this conversation is re-read on every turn that follows.
 3. Read the exit code. `passed` is the exit code being zero, **not** your impression of the output.
-4. Extract each distinct failure into one entry: the test or rule that failed, the file and line, and
-   the assertion or message. Quote the tool's own words; do not paraphrase a stack trace.
+4. On a failure, grep the saved log for the tool's failure markers and read only the lines around
+   them. Extract each distinct failure into one entry: the test or rule that failed, the file and
+   line, and the assertion or message. Quote the tool's own words; do not paraphrase a stack trace.
 
 ## Rules
 

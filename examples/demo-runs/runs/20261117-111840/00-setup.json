@@ -1,0 +1,10 @@
+{
+  "run_dir_ready": true,
+  "baseline_passed": true,
+  "baseline_failures": [],
+  "baseline_log": "/home/dev/.shipit/runs/20261117-111840/gates/00-baseline.log",
+  "size": "standard",
+  "size_reason": "Touches the auth provider, a new dialog and the router guard.",
+  "repo_notes": "Auth state lives in src/auth/AuthProvider.tsx; tokens refresh through /api/session/refresh.",
+  "compile_scope_command": "npx tsc --noEmit"
+}

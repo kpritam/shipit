@@ -1,0 +1,30 @@
+{
+  "name": "shipit",
+  "displayName": "ShipIt",
+  "version": "0.2.0",
+  "description": "Run one task through a multi-agent pipeline (locate, plan, implement, deslop, review panel, judge, fix, verify) and get back one reviewed, verified pull request.",
+  "author": {
+    "name": "Pritam Kadam",
+    "url": "https://github.com/kpritam"
+  },
+  "homepage": "https://github.com/kpritam/shipit",
+  "repository": "https://github.com/kpritam/shipit",
+  "license": "MIT",
+  "keywords": ["workflow", "multi-agent", "code-review", "pull-request", "pipeline"],
+  "skills": ["./.claude/skills/"],
+  "agents": [
+    "./.claude/agents/shipit-deslop.md",
+    "./.claude/agents/shipit-fixer.md",
+    "./.claude/agents/shipit-gate.md",
+    "./.claude/agents/shipit-implementer.md",
+    "./.claude/agents/shipit-judge.md",
+    "./.claude/agents/shipit-locator.md",
+    "./.claude/agents/shipit-planner.md",
+    "./.claude/agents/shipit-pr.md",
+    "./.claude/agents/shipit-recorder.md",
+    "./.claude/agents/shipit-reviewer.md",
+    "./.claude/agents/shipit-test-deslop.md",
+    "./.claude/agents/shipit-verifier.md"
+  ],
+  "workflows": "./.claude/workflows/"
+}

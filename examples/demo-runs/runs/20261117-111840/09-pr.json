@@ -1,0 +1,7 @@
+{
+  "pr_url": "https://github.com/acme/web-console/pull/93",
+  "branch": "shipit/session-expiry-warning",
+  "base": "main",
+  "title": "Warn before session expiry and allow staying signed in",
+  "commit_sha": "94a04214cb71e690940e4f7174dc231a83fe4ce3"
+}

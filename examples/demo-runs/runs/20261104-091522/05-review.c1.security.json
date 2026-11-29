@@ -1,0 +1,5 @@
+{
+  "lens": "security",
+  "findings": [],
+  "coverage_notes": "Rechecked the merchant scoping: every query path now filters by merchant_id from the authenticated principal."
+}

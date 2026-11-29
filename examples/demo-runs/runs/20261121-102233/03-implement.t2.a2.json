@@ -1,0 +1,15 @@
+{
+  "status": "success",
+  "changed_files": [
+    "internal/api/refunds.go",
+    "internal/api/refunds_test.go",
+    "api/openapi.yaml"
+  ],
+  "diff_summary": "Fixed the partial-capture comparison to use the remaining amount and added the 422 to openapi.yaml under the refunds component.",
+  "commit_message": "Fixed the partial-capture comparison to use the remaining amount and added the 422 to openapi",
+  "interfaces_produced": [],
+  "deviations": [
+    "Added the 422 to the shared Refund component rather than the operation"
+  ],
+  "criteria_unmet": []
+}

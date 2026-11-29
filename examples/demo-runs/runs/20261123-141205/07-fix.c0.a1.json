@@ -1,0 +1,21 @@
+{
+  "resolutions": [
+    {
+      "item": "Make sorted-set members unique per request",
+      "action": "fixed",
+      "detail": "Member is now nanos plus a random 8-byte suffix.",
+      "evidence": "limiter.go:38; TestBurstSameInstant"
+    },
+    {
+      "item": "Key the limiter on the authenticated merchant",
+      "action": "fixed",
+      "detail": "Key reads auth.MerchantFrom(ctx).",
+      "evidence": "middleware.go:102"
+    }
+  ],
+  "out_of_scope_observations": [],
+  "changed_files": [
+    "internal/ratelimit/limiter.go",
+    "internal/api/middleware.go"
+  ]
+}

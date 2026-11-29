@@ -1,0 +1,22 @@
+{
+  "lens": "correctness",
+  "findings": [
+    {
+      "file": "src/auth/AuthProvider.tsx",
+      "line": 58,
+      "severity": "major",
+      "quote": "refresh().then(setSession)",
+      "what": "Two tabs choosing Stay signed in race two refreshes; the second uses a rotated refresh token and signs both tabs out",
+      "fix": "Coordinate refreshes across tabs with a BroadcastChannel lock"
+    },
+    {
+      "file": "src/auth/SessionExpiryDialog.tsx",
+      "line": 27,
+      "severity": "major",
+      "quote": "const warnAt = expiresAt - 120_000",
+      "what": "A session shorter than 120 s opens the dialog immediately with a negative countdown",
+      "fix": "Clamp to zero and skip the dialog when the session is already inside the window"
+    }
+  ],
+  "coverage_notes": "Walked null, empty, duplicate and concurrent inputs through every changed function and every caller of a changed signature."
+}

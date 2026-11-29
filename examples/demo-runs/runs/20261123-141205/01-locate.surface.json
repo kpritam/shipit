@@ -1,0 +1,16 @@
+{
+  "axis": "surface",
+  "files": [
+    {
+      "path": "internal/api/routes.go",
+      "why": "POST /v1/charges registration"
+    }
+  ],
+  "entrypoints": [
+    "POST /v1/charges"
+  ],
+  "tests": [
+    "internal/api/contract_test.go"
+  ],
+  "gaps": []
+}

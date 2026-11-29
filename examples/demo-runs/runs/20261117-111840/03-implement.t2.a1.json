@@ -1,0 +1,13 @@
+{
+  "status": "success",
+  "changed_files": [
+    "src/auth/SessionExpiryDialog.tsx",
+    "src/auth/SessionExpiryDialog.test.tsx",
+    "src/App.tsx"
+  ],
+  "diff_summary": "Added SessionExpiryDialog: opens 120 s before expiresAt, shows a countdown, and refreshes on Stay signed in.",
+  "commit_message": "Added SessionExpiryDialog: opens 120 s before expiresAt, shows a countdown, and refreshes on Stay signed in",
+  "interfaces_produced": [],
+  "deviations": [],
+  "criteria_unmet": []
+}

@@ -1,0 +1,20 @@
+{
+  "removed": [
+    {
+      "file": "crates/indexer/src/batch.rs",
+      "what": "Clone of an Arc that was already moved",
+      "kind": "redundant"
+    },
+    {
+      "file": "crates/indexer/src/batch.rs",
+      "what": "Comment describing tokio::select!",
+      "kind": "comment"
+    }
+  ],
+  "left_alone": [],
+  "net_lines_delta": -6,
+  "changed_files": [
+    "crates/indexer/src/batch.rs"
+  ],
+  "behavior_preserved": true
+}

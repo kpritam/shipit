@@ -1,0 +1,32 @@
+{
+  "summary": "Fix 'maxium' in the clap help string.",
+  "pr_summary": "Fixes a typo in the --max-batch-size help text.",
+  "commit_subject": "Fix typo in --max-batch-size help",
+  "acceptance_criteria": [
+    "indexer --help shows 'maximum number of vectors per batch'"
+  ],
+  "must_not_change": [
+    "The flag name and default"
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Fix the help string",
+      "files": [
+        "crates/indexer/src/cli.rs"
+      ],
+      "steps": [
+        "maxium -> maximum"
+      ],
+      "verification": "cargo run -p indexer -- --help",
+      "consumes": [],
+      "produces": []
+    }
+  ],
+  "seams": [],
+  "test_plan": [],
+  "decisions": [],
+  "open_questions": [],
+  "standards_skills": [],
+  "notes": ""
+}

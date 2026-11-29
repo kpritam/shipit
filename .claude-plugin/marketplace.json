@@ -1,0 +1,17 @@
+{
+  "name": "shipit",
+  "description": "ShipIt: a multi-agent software factory for Claude Code.",
+  "owner": {
+    "name": "Pritam Kadam",
+    "url": "https://github.com/kpritam"
+  },
+  "plugins": [
+    {
+      "name": "shipit",
+      "source": "./",
+      "description": "Give Claude Code one task, get back one reviewed, verified pull request. Adds /shipit and /shipit-followup.",
+      "category": "development",
+      "tags": ["workflow", "multi-agent", "code-review", "pull-request"]
+    }
+  ]
+}

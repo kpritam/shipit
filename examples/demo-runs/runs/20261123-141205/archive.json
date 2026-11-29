@@ -1,0 +1,33 @@
+{
+  "manifest_path": "/home/dev/.shipit/runs/20261123-141205/manifest.json",
+  "artifacts_found": [
+    "00-setup.json",
+    "01-locate.surface.json",
+    "01-locate.symbols.json",
+    "01-locate.tests.json",
+    "02-plan.json",
+    "03-implement.t1.a1.json",
+    "03-implement.t2.a1.json",
+    "04-deslop.json",
+    "04b-deslop-tests.json",
+    "05-review.c0.correctness.json",
+    "05-review.c0.criteria.json",
+    "05-review.c0.security.json",
+    "05-review.c0.standards.json",
+    "05-review.c1.correctness.json",
+    "05-review.c1.security.json",
+    "06-judge.c0.json",
+    "06-judge.c1.json",
+    "07-fix.c0.a1.json",
+    "archive.json",
+    "gates/01-implement-t1-a1.json",
+    "gates/02-implement-t2-a1.json",
+    "gates/03-post-deslop.json",
+    "gates/04-post-test-deslop.json",
+    "gates/05-fix-c0-a1.json",
+    "manifest.json",
+    "nodes.jsonl",
+    "timeline.jsonl"
+  ],
+  "missing_artifacts": []
+}

@@ -1,0 +1,14 @@
+{
+  "lens": "standards",
+  "findings": [
+    {
+      "file": "crates/indexer/src/watcher.rs",
+      "line": 22,
+      "severity": "major",
+      "quote": "for event in rx {",
+      "what": "Raw notify events trigger a reload per write; editors write several times per save",
+      "fix": "Use notify-debouncer-full"
+    }
+  ],
+  "coverage_notes": "Read the newest patch, then the nearest existing file of each kind it touches. Checked naming, error wrapping, package layout and test structure against the repo's own conventions."
+}

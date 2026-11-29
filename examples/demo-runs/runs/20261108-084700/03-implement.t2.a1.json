@@ -1,0 +1,12 @@
+{
+  "status": "success",
+  "changed_files": [
+    "crates/indexer/src/pipeline.rs",
+    "crates/indexer/tests/pipeline.rs"
+  ],
+  "diff_summary": "Acknowledged each document only after its FlushTicket resolves; added a crash test.",
+  "commit_message": "Acknowledged each document only after its FlushTicket resolves; added a crash test",
+  "interfaces_produced": [],
+  "deviations": [],
+  "criteria_unmet": []
+}

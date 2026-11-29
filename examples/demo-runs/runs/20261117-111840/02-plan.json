@@ -1,0 +1,91 @@
+{
+  "summary": "Schedule a warning from the session's expiry, show a dialog with a countdown, refresh on Stay signed in, sign out at expiry.",
+  "pr_summary": "Users now get a warning dialog two minutes before their session expires. They can stay signed in without losing their place; otherwise they are signed out at expiry with a clear reason on the login page.",
+  "commit_subject": "Warn before session expiry and allow staying signed in",
+  "acceptance_criteria": [
+    "A warning dialog appears 120 seconds before the session expires",
+    "Choosing Stay signed in refreshes the session without a page reload",
+    "If the user does nothing, they are signed out at expiry and sent to /login?reason=expired",
+    "The countdown is announced to screen readers once, not every second"
+  ],
+  "must_not_change": [
+    "The refresh token is never readable from JavaScript",
+    "Login and logout flows"
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Expose expiresAt from AuthProvider",
+      "files": [
+        "src/auth/AuthProvider.tsx",
+        "src/auth/session.ts"
+      ],
+      "steps": [
+        "Compute expiresAt from the session response"
+      ],
+      "verification": "npm test -- auth",
+      "consumes": [],
+      "produces": [
+        "useSession().expiresAt"
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Add the SessionExpiryDialog with a countdown",
+      "files": [
+        "src/auth/SessionExpiryDialog.tsx",
+        "src/auth/SessionExpiryDialog.test.tsx"
+      ],
+      "steps": [
+        "Open at expiresAt - 120 s",
+        "Announce once via a polite live region"
+      ],
+      "verification": "npm test -- SessionExpiry",
+      "consumes": [
+        "useSession().expiresAt"
+      ],
+      "produces": [
+        "SessionExpiryDialog"
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Sign out at expiry and redirect with a reason",
+      "files": [
+        "src/router/guards.tsx",
+        "src/pages/Login.tsx"
+      ],
+      "steps": [
+        "Redirect to /login?reason=expired",
+        "Show the reason banner"
+      ],
+      "verification": "npm run e2e -- auth",
+      "consumes": [
+        "SessionExpiryDialog"
+      ],
+      "produces": []
+    }
+  ],
+  "seams": [
+    {
+      "seam": "AuthProvider -> dialog timer",
+      "sides": [
+        "src/auth/AuthProvider.tsx",
+        "src/auth/SessionExpiryDialog.tsx"
+      ]
+    }
+  ],
+  "test_plan": [
+    "Fake timers for the 120 s threshold",
+    "Playwright e2e with a 3-minute test session"
+  ],
+  "decisions": [
+    {
+      "decision": "Timer lives in the dialog, not the provider",
+      "why": "Unmounting the dialog cancels it without provider changes"
+    }
+  ],
+  "open_questions": [],
+  "standards_skills": [],
+  "notes": ""
+}

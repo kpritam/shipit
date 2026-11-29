@@ -1,0 +1,22 @@
+{
+  "lens": "security",
+  "findings": [
+    {
+      "file": "internal/api/middleware.go",
+      "line": 117,
+      "severity": "major",
+      "quote": "if err != nil { next.ServeHTTP(w, r); return }",
+      "what": "A Redis outage fails open, removing the limit entirely",
+      "fix": "Fail closed with 503, or fall back to an in-process limiter"
+    },
+    {
+      "file": "internal/api/middleware.go",
+      "line": 102,
+      "severity": "minor",
+      "quote": "key := \"rl:\" + r.Header.Get(\"X-Merchant-Id\")",
+      "what": "Key built from a client header rather than the authenticated principal",
+      "fix": "Use the merchant from the auth context"
+    }
+  ],
+  "coverage_notes": "Checked the new surface for authorization, input bounds, secrets in logs and data exposure in error bodies."
+}

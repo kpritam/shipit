@@ -1,0 +1,19 @@
+{
+  "axis": "tests",
+  "files": [
+    {
+      "path": "internal/api/refunds_test.go",
+      "why": "handler tests with an in-memory store"
+    },
+    {
+      "path": "internal/testutil/pg.go",
+      "why": "Testcontainers Postgres helper for store tests"
+    }
+  ],
+  "entrypoints": [],
+  "tests": [
+    "internal/api/refunds_test.go",
+    "internal/store/store_test.go"
+  ],
+  "gaps": []
+}

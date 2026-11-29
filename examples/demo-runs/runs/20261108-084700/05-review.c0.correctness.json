@@ -1,0 +1,14 @@
+{
+  "lens": "correctness",
+  "findings": [
+    {
+      "file": "crates/indexer/src/batch.rs",
+      "line": 61,
+      "severity": "minor",
+      "quote": "Vec::with_capacity(256)",
+      "what": "Capacity hard-coded instead of read from config",
+      "fix": "Use config.batch_size"
+    }
+  ],
+  "coverage_notes": "Walked null, empty, duplicate and concurrent inputs through every changed function and every caller of a changed signature."
+}

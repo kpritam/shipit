@@ -1,0 +1,20 @@
+{
+  "pass": true,
+  "scores": {
+    "criteria_met": 0.92,
+    "correctness": 0.84,
+    "fits_codebase": 0.88,
+    "simplicity": 0.9,
+    "test_value": 0.78
+  },
+  "must_fix": [],
+  "deferred": [
+    {
+      "what": "Values starting with = are exported raw, a CSV injection vector",
+      "why": "Invoice fields are server-validated; a shared hardening change is tracked separately"
+    }
+  ],
+  "dropped": [],
+  "recheck_lenses": [],
+  "rationale": "Meets all three criteria. The injection note is real but low risk for this data; deferred so it reaches the reviewer."
+}

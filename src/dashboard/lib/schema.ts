@@ -294,16 +294,56 @@ export const ManifestCountsSchema = z
     tasks_implemented: num(),
     criteria_total: num(),
     criteria_proven: num(),
+    // Added with the plugin release; absent on older runs. Computed by the
+    // pipeline from what ran, so `implement_attempts - tasks_implemented` is
+    // the implement retries and `gates_failed` counts red gate runs.
+    gate_runs: num(),
+    gates_failed: num(),
+    implement_attempts: num(),
+    fix_attempts: num(),
+    verify_attempts: num(),
   })
   .optional()
   .catch(undefined);
 
+/**
+ * Every status `finish()` can write, from both workflows: task-pipeline.js
+ * and watch-pr-comments.js (`addressed`, `nothing_to_do`). An unknown value
+ * still degrades to `undefined` rather than throwing.
+ */
+export const RUN_STATUSES = [
+  "pr_opened",
+  "needs_review",
+  "stopped_early",
+  "needs_input",
+  "blocked",
+  "pr_failed",
+  "budget_exhausted",
+  "crashed",
+  "baseline_red",
+  "addressed",
+  "nothing_to_do",
+] as const;
+export type RunStatus = (typeof RUN_STATUSES)[number];
+
+/** One `manifest.stage_records[]` entry: the identity facts nodes.jsonl also
+ * carries, rolled up per stage. Optional throughout - absent on older runs. */
+export const StageRecordSchema = z
+  .object({
+    stage: str(),
+    type: str(),
+    model: str(),
+    effort: str(),
+    agent_type: str(),
+    task_id: str(),
+    cycle: z.union([z.number(), z.string()]).optional().catch(undefined),
+    ok: bool(),
+  })
+  .catch({});
+
 export const ManifestSchema = z
   .object({
-    status: z
-      .enum(["pr_opened", "needs_input", "blocked", "baseline_red"])
-      .optional()
-      .catch(undefined),
+    status: z.enum(RUN_STATUSES).optional().catch(undefined),
     run_id: str(),
     task: str(),
     repo: str(),
@@ -314,6 +354,15 @@ export const ManifestSchema = z
     // attributable to any single stage - see NodeFactSchema's own note on why
     // per-stage cost isn't recorded here.
     tokens_total: num(),
+    // Added with the plugin release, all optional. `started_at` comes from the
+    // caller (the script cannot read the clock); prefer it over the run id.
+    started_at: str(),
+    strong_model: str(),
+    budget_total: num(),
+    reason: str(),
+    resumed_from: str(),
+    hydrated_stages: strs(),
+    stage_records: z.array(StageRecordSchema).optional().catch(undefined),
     counts: ManifestCountsSchema,
     plan: PlanSchema,
     impl: ImplementSchema,
@@ -361,9 +410,24 @@ export type Verify = z.infer<typeof VerifySchema>;
 export type VerifyVerdict = z.infer<typeof VerifyVerdictSchema>;
 export type Pr = z.infer<typeof PrSchema>;
 export type Archive = z.infer<typeof ArchiveSchema>;
+export type StageRecord = z.infer<typeof StageRecordSchema>;
 
-/** Timeline.jsonl line shape: `{"stage": "<name>", "at": "<ISO8601>"}`. */
-export const TimelineEntrySchema = z.object({ stage: str(), at: str() }).catch({});
+/** Timeline.jsonl line shape: `{"stage": "<name>", "at": "<ISO8601>"}`, plus
+ * optional fields newer runs add: `event` ("completed"), `artifact` (the
+ * stage's file, relative to the run dir), `type`, `model`, `effort`, and `ok`
+ * (the stage's own verdict where it has one: gate/verify `passed`, judge `pass`). */
+export const TimelineEntrySchema = z
+  .object({
+    stage: str(),
+    at: str(),
+    event: str(),
+    artifact: str(),
+    type: str(),
+    model: str(),
+    effort: str(),
+    ok: bool(),
+  })
+  .catch({});
 export type TimelineEntry = z.infer<typeof TimelineEntrySchema>;
 
 /**

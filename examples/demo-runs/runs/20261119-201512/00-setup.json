@@ -1,0 +1,10 @@
+{
+  "run_dir_ready": true,
+  "baseline_passed": true,
+  "baseline_failures": [],
+  "baseline_log": "/home/dev/.shipit/runs/20261119-201512/gates/00-baseline.log",
+  "size": "standard",
+  "size_reason": "Touches alias resolution and the metadata cache.",
+  "repo_notes": "Shard metadata is cached in crates/indexer/src/meta_cache.rs.",
+  "compile_scope_command": "cargo check --workspace --all-targets"
+}

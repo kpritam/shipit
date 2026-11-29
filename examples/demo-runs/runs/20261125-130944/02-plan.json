@@ -1,0 +1,56 @@
+{
+  "summary": "Hold the tokenizer in an ArcSwap, watch the config file with a debounced watcher, validate before swapping.",
+  "pr_summary": "The tokenizer config now reloads on change without a restart. Bad configs are rejected and the running tokenizer stays in place.",
+  "commit_subject": "Hot-reload the tokenizer config",
+  "acceptance_criteria": [
+    "Editing tokenizer.toml takes effect for new batches within 5 s without a restart",
+    "A malformed tokenizer.toml is rejected, logged, and the previous tokenizer stays active",
+    "In-flight batches finish with the tokenizer they started with"
+  ],
+  "must_not_change": [
+    "Token output for the golden corpus"
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Hold the tokenizer behind ArcSwap",
+      "files": [
+        "crates/indexer/src/tokenizer.rs",
+        "crates/indexer/src/pipeline.rs"
+      ],
+      "steps": [],
+      "verification": "cargo test -p indexer",
+      "consumes": [],
+      "produces": [
+        "SharedTokenizer"
+      ]
+    },
+    {
+      "id": "t2",
+      "title": "Watch and validate tokenizer.toml",
+      "files": [
+        "crates/indexer/src/watcher.rs"
+      ],
+      "steps": [],
+      "verification": "cargo test -p indexer",
+      "consumes": [
+        "SharedTokenizer"
+      ],
+      "produces": []
+    }
+  ],
+  "seams": [],
+  "test_plan": [
+    "Swap test with an in-flight batch",
+    "Malformed-config test"
+  ],
+  "decisions": [
+    {
+      "decision": "arc-swap over RwLock",
+      "why": "Readers never block on reload"
+    }
+  ],
+  "open_questions": [],
+  "standards_skills": [],
+  "notes": ""
+}

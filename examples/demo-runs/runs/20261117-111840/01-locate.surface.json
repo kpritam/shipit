@@ -1,0 +1,20 @@
+{
+  "axis": "surface",
+  "files": [
+    {
+      "path": "src/router/guards.tsx",
+      "why": "Redirects to /login"
+    },
+    {
+      "path": "src/components/dialog/Dialog.tsx",
+      "why": "Shared accessible dialog"
+    }
+  ],
+  "entrypoints": [
+    "/login"
+  ],
+  "tests": [],
+  "gaps": [
+    "No existing live-region helper"
+  ]
+}

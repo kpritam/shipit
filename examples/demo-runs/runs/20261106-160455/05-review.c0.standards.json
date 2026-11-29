@@ -1,0 +1,14 @@
+{
+  "lens": "standards",
+  "findings": [
+    {
+      "file": "src/features/invoices/ExportCsvButton.tsx",
+      "line": 9,
+      "severity": "minor",
+      "quote": "export default function",
+      "what": "Default export where the feature folder uses named exports",
+      "fix": "Use a named export"
+    }
+  ],
+  "coverage_notes": "Read the newest patch, then the nearest existing file of each kind it touches. Checked naming, error wrapping, package layout and test structure against the repo's own conventions."
+}

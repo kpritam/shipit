@@ -6,8 +6,7 @@ import { PageNav } from "@/components/page-nav";
 import { Registry } from "@/components/panels/registry";
 
 /** That repo's own run list, pre-filtered - same `<Registry>` component the
- * fleet home uses, per the design doc's "same table component, pre-filtered"
- * bullet - plus a link into "/trends" scoped to this repo.
+ * fleet home uses, pre-filtered, plus a link into "/trends" scoped to this repo.
  *
  * Catch-all segment (`[...repo]`, not `[repo]`): repo identity can be
  * `org/repo` (parsed from a PR URL, per `deriveRepoIdentity`), and a

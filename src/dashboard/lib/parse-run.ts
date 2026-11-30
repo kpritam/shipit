@@ -1100,8 +1100,8 @@ async function buildFromFallback(
           // Pre-cycle-infix runs wrote one `05-review.<lens>.json` per lens with
           // no cycle distinction at all - confirmed on a real run
           // (20260902-143828) that has exactly this filename shape and real
-          // findings inside it. Still worth showing per docs/dashboard-prompt.md's
-          // "be paranoid" section, so fall back to it rather than silently
+          // findings inside it. Still worth showing, so fall back to it rather
+          // than silently
           // dropping every finding a lens ever raised on that run.
           return perCycle ?? (await input.readArtifact(`05-review.${lens}.json`));
         }),

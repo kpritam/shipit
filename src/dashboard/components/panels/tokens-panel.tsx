@@ -3,7 +3,7 @@ import { fmtTokens } from "@/lib/derive";
 
 /** New panel, no prototype analog (`tokens_total` postdates it) - built from
  * the same CSS-bar vocabulary as PhasesPanel/FindingsPanel rather than
- * recharts, per the design doc's "tables/bars by default" rule: this is one
+ * recharts, because tables and bars are the default here: this is one
  * scalar per run, not a genuine time series or distribution. Sorted oldest
  * to newest, same convention as Delta's comparison. Every run that predates
  * the harness's `budget.spent()` counter - which is every run on disk before

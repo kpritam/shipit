@@ -4,8 +4,8 @@ import { z } from "zod";
  * Every artifact shape the Shipit pipeline (.claude/workflows/task-pipeline.js)
  * writes, mirrored from its own inline JSON schemas. Every field is
  * `.optional().catch(undefined)`: a malformed or missing field degrades to
- * `undefined` in place rather than throwing, per docs/dashboard-prompt.md's
- * "be paranoid about the data" rule. z.unknown()/z.any() are never used bare -
+ * `undefined` in place rather than throwing, because the data on disk cannot
+ * be trusted. z.unknown()/z.any() are never used bare -
  * Zod v4 throws on a missing key for those, unlike v3.
  */
 

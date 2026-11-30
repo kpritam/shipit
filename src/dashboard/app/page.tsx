@@ -15,8 +15,7 @@ import { Ticker } from "@/components/panels/ticker";
 export const dynamic = "force-dynamic";
 
 /** Fleet home. Ported from the prototype's Level 0 (Overview Wall), minus
- * the five service-scoped panels - those live at "/trends" now, per the
- * design doc's route split. `npm run dev` against an empty `$SHIPIT_ROOT`
+ * the five service-scoped panels - those live at "/trends" now. `npm run dev` against an empty `$SHIPIT_ROOT`
  * must show a real empty state, which the prototype (built against a
  * two-run fixture) never needed to handle. */
 export default async function FleetHomePage() {

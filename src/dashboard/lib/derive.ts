@@ -75,7 +75,7 @@ export function parseRunIdToIso(runId: string): string | null {
  * nowhere else. It is its own group, never merged into a real repo by guess. */
 export const UNRECORDED_REPO = "not-recorded";
 
-/** Repo identity per the design doc: `manifest.repo` is the pipeline's cwd when
+/** Repo identity: `manifest.repo` is the pipeline's cwd when
  * it ran, which a future worktree-per-task dispatcher would turn into a
  * per-run temp path for the same logical repo. So identity is derived: the
  * PR URL's `org/repo` when a PR exists (most canonical), else the trailing

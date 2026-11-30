@@ -2,15 +2,14 @@ import type { Run } from "./derive";
 import { reviewLensKey } from "./schema";
 
 /**
- * The finding-fate correlation the design doc calls the hardest and most
- * valuable thing in the trace. A finding has no id: it appears as a raw
+ * The finding-fate correlation, the hardest and most valuable thing in the
+ * trace. A finding has no id: it appears as a raw
  * `review.findings[]` entry, then possibly as a `judge.must_fix[]` entry
  * (linked by `raised_by` naming lenses, never a specific finding), then
  * possibly as a `fix.resolutions[]` entry. `raised_by` + a normalized file
  * match is ground truth for "this became a must-fix"; everything else
  * (deferred/dropped, which carry no file or lens at all) is text-similarity,
- * so every non-must-fix match is reported as *probable*, never certain, per
- * docs/dashboard-prompt.md.
+ * so every non-must-fix match is reported as *probable*, never certain.
  */
 
 export type FindingFate = "must_fix" | "deferred" | "dropped" | "unmatched";
@@ -166,7 +165,7 @@ export interface CriterionRow {
 
 /** One row per acceptance criterion: its verify verdict + evidence, plus any
  * must_fix/deferred entries the correlation heuristic links to it by text
- * similarity - the design doc's `/runs/[runId]/traceability` spec, reusing
+ * similarity. It reuses
  * the same correlation engine `correlateFindings` builds rather than a
  * second one. */
 export function buildTraceability(run: Run): CriterionRow[] {

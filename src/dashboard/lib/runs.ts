@@ -9,7 +9,7 @@ import type { GateFile, ReadArtifact } from "./parse-run";
 /**
  * The only module that touches `node:fs`. Resolves `$SHIPIT_ROOT` (default
  * `~/.shipit`), reads `runs/<runId>/`, and resolves+dedupes `runs/by-pr/`
- * symlinks per docs/dashboard-prompt.md. Read-only: nothing here ever writes,
+ * symlinks. Read-only: nothing here ever writes,
  * triggers, or deletes a run.
  *
  * Cache: keyed on the run directory's own mtime (bumped by every stage file a
@@ -22,8 +22,8 @@ import type { GateFile, ReadArtifact } from "./parse-run";
  * verify-catch flags, evidence-gap counts) need full stage detail even for
  * the fleet-wide list - a manifest-only path would still need a second full
  * read the moment any panel below it rendered. The mtime cache is what
- * actually buys the "stay fast at scale" property the design doc asks for,
- * exactly as its own "Rejected: SQLite ingestion" section argues; revisit
+ * actually keeps the app fast at scale, without ingesting runs into a
+ * database; revisit
  * with a manifest-only list path only if a measured run count makes this a
  * real bottleneck, not speculatively.
  */

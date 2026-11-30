@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 /**
  * Minimal windowed-rendering hook, dependency-free per DESIGN.md's "no new
- * dependency without asking" rule - this is the "no library required for
- * simple cases" path the app's own design doc leaves open. Prefix-sum offsets
+ * dependency without asking" rule - a simple case that needs no
+ * library. Prefix-sum offsets
  * + binary search handle the mixed item heights the run registry needs
  * (group headers shorter than rows); a table row list can just return a
  * constant from `getHeight`.

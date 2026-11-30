@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "status": "nothing_to_do",
+  "run_id": "20261129-134000",
+  "pr": 219,
+  "repo": "/home/dev/src/acme/payments-api",
+  "gate_command": "make check",
+  "stages": [
+    "collect"
+  ],
+  "started_at": "2026-11-29T13:40:00Z",
+  "strong_model": "claude-opus-5-5",
+  "comments_seen": 2
+}

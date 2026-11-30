@@ -1,0 +1,6 @@
+{"stage":"collect","event":"completed","artifact":"01-collect.json","type":"setup","model":"claude-haiku-5-5","effort":"low","at":"2026-11-29T10:15:57Z"}
+{"stage":"triage","event":"completed","artifact":"02-triage.json","type":"plan","model":"claude-opus-5-5","effort":"high","at":"2026-11-29T10:19:47Z"}
+{"stage":"address-a1","event":"completed","artifact":"03-address.a1.json","type":"fix","model":"claude-sonnet-5-5","effort":"xhigh","at":"2026-11-29T10:23:03Z"}
+{"stage":"gate-a1","event":"completed","artifact":"gates/a1.json","type":"gate","model":"claude-haiku-5-5","effort":"low","ok":true,"at":"2026-11-29T10:24:56Z"}
+{"stage":"publish","event":"completed","artifact":"04-publish.json","type":"pr","model":"claude-haiku-5-5","effort":"low","at":"2026-11-29T10:26:21Z"}
+{"stage":"manifest","event":"completed","artifact":"manifest.json","at":"2026-11-29T10:26:31Z"}

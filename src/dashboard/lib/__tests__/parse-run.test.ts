@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseRun } from "../parse-run";
+import { bridgeManifestPr, parseRun } from "../parse-run";
+import { ManifestSchema, NodeFactSchema, reviewLensKey } from "../schema";
 import type { RawRunInputs } from "../parse-run";
 
 function timelineLine(stage: string, at: string) {
@@ -341,5 +342,72 @@ describe("parseRun - fields added with the plugin release", () => {
     expect(parsed.stages.find((s) => s.id === "gate-implement-t1-a1")!.at).toBe(
       "2026-01-01T00:20:30Z",
     );
+  });
+});
+
+describe("string cycles and numeric manifest.pr", () => {
+  it("accepts a string cycle on a node fact and still accepts a number", () => {
+    expect(NodeFactSchema.parse({ id: "r", cycle: "verify-a1" }).cycle).toBe("verify-a1");
+    expect(NodeFactSchema.parse({ id: "r", cycle: 2 }).cycle).toBe(2);
+    expect(NodeFactSchema.parse({ id: "r", cycle: { no: 1 } }).cycle).toBeUndefined();
+  });
+
+  it("keys lens reviews by judge cycle or by verify delta", () => {
+    expect(reviewLensKey(0)).toBe("judge_c0");
+    expect(reviewLensKey(undefined)).toBe("judge_c0");
+    expect(reviewLensKey("verify-a1")).toBe("review_cverify-a1");
+  });
+
+  it("parses a bare PR number from a follow-up manifest and the object from a /shipit one", () => {
+    expect(ManifestSchema.parse({ status: "addressed", pr: 93 }).pr).toBe(93);
+    expect(ManifestSchema.parse({ pr: { pr_url: "https://github.com/o/r/pull/5" } }).pr).toEqual({
+      pr_url: "https://github.com/o/r/pull/5",
+    });
+  });
+
+  it("bridges a number to prNumber with no link, and the object as before", () => {
+    const num = bridgeManifestPr(ManifestSchema.parse({ pr: 93, branch: "feat/x" }));
+    expect(num.prNumber).toBe(93);
+    expect(num.pr).toMatchObject({ url: "", branch: "feat/x" });
+    const obj = bridgeManifestPr(
+      ManifestSchema.parse({ pr: { pr_url: "https://github.com/o/r/pull/5", branch: "b" } }),
+    );
+    expect(obj.prNumber).toBe(5);
+    expect(obj.pr?.url).toBe("https://github.com/o/r/pull/5");
+    expect(bridgeManifestPr(ManifestSchema.parse({}))).toEqual({ pr: null, prNumber: null });
+  });
+
+  it("files a verify-catch delta review under its own key", async () => {
+    const nodes = [
+      {
+        id: "review-criteria-cverify-a1",
+        artifactPath: "r.json",
+        type: "review",
+        cycle: "verify-a1",
+      },
+    ]
+      .map((n) => JSON.stringify(n))
+      .join("\n");
+    const run = await parseRun({
+      manifestRaw: {},
+      timelineRaw: "",
+      nodesRaw: nodes,
+      archiveRaw: null,
+      gateFiles: [],
+      readArtifact: async () => ({ lens: "criteria", findings: [] }),
+    });
+    expect(run.stages[0]!.cycle).toBe("verify-a1");
+    expect(run.reviewLenses["review_cverify-a1"]).toHaveLength(1);
+  });
+
+  it("reads a follow-up run's number-only pr through parseRun", async () => {
+    const run = await parseRun({
+      manifestRaw: { status: "nothing_to_do", pr: 7, repo: "/w/svc" },
+      timelineRaw: "",
+      archiveRaw: undefined,
+      gateFiles: [],
+      readArtifact: async () => null,
+    });
+    expect(run.prNumber).toBe(7);
   });
 });

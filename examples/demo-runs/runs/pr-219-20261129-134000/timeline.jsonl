@@ -1,0 +1,2 @@
+{"stage":"collect","event":"completed","artifact":"01-collect.json","type":"setup","model":"claude-haiku-5-5","effort":"low","at":"2026-11-29T13:40:58Z"}
+{"stage":"manifest","event":"completed","artifact":"manifest.json","at":"2026-11-29T13:41:12Z"}

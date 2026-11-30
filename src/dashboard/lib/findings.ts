@@ -1,4 +1,5 @@
 import type { Run } from "./derive";
+import { reviewLensKey } from "./schema";
 
 /**
  * The finding-fate correlation the design doc calls the hardest and most
@@ -17,7 +18,7 @@ export type FateConfidence = "certain" | "probable" | null;
 
 export interface CorrelatedFinding {
   lens: string;
-  cycle: number;
+  cycle: number | string;
   file?: string;
   line?: number;
   severity: string;
@@ -120,7 +121,7 @@ export function correlateFindings(run: Run): CorrelatedFinding[] {
       continue;
     }
     const cycle = stage.cycle ?? 0;
-    const lensReviews = run.reviewLenses[`judge_c${cycle}`] ?? [];
+    const lensReviews = run.reviewLenses[reviewLensKey(cycle)] ?? [];
     const mustFix: MustFix[] = stage.detail?.must_fix ?? [];
     const deferred: { what?: string; why?: string }[] = stage.detail?.deferred ?? [];
     const dropped: { what?: string; why?: string }[] = stage.detail?.dropped ?? [];

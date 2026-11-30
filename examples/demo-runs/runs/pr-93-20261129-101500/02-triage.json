@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "id": "c1",
+      "kind": "code_change",
+      "ask": "Restore focus to the opener on close",
+      "file": "src/features/session/SessionExpiryDialog.tsx",
+      "line": 58,
+      "change": "Store document.activeElement on open and focus it in the close handler.",
+      "reply": "Good catch. Focus now returns to the opener.",
+      "evidence": ""
+    },
+    {
+      "id": "c2",
+      "kind": "code_change",
+      "ask": "Debounce the session refresh call",
+      "file": "src/auth/AuthProvider.tsx",
+      "line": 112,
+      "change": "Debounce refresh() by 500 ms.",
+      "reply": "Looked at this closely, see below.",
+      "evidence": ""
+    },
+    {
+      "id": "c3",
+      "kind": "question",
+      "ask": "Why a 60 second warning?",
+      "file": "src/features/session/SessionExpiryDialog.tsx",
+      "line": 14,
+      "change": "",
+      "reply": "WARN_BEFORE_MS is 120000 (two minutes), per the task. The 60 s you see is the countdown's initial tick, not the threshold.",
+      "evidence": ""
+    },
+    {
+      "id": "c4",
+      "kind": "acknowledge",
+      "ask": "Praise for the live region",
+      "change": "",
+      "reply": "Thanks.",
+      "evidence": ""
+    }
+  ],
+  "summary": "Two code changes, one question answered from the code, one acknowledgement."
+}

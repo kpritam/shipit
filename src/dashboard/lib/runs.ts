@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { buildRun, buildServices, derive } from "./derive";
+import { buildRun, buildServices, canonicalizeRepos, derive } from "./derive";
 import type { DerivedRun, Service } from "./derive";
 import { parseRun } from "./parse-run";
 import type { GateFile, ReadArtifact } from "./parse-run";
@@ -213,16 +213,14 @@ async function listRunDirs(): Promise<RunDirEntry[]> {
 export async function listRuns(): Promise<DerivedRun[]> {
   const dirs = await listRunDirs();
   const derived = await Promise.all(dirs.map((d) => loadDerivedRun(d.id, d.dir)));
-  return derived.toSorted((a, b) => b.run.id.localeCompare(a.run.id));
+  // Repo identity is only settled across runs, so it is resolved here, after the
+  // per-run cache, and every caller (home, repo page, trends, console) agrees.
+  return canonicalizeRepos(derived).toSorted((a, b) => b.run.id.localeCompare(a.run.id));
 }
 
 export async function getRun(runId: string): Promise<DerivedRun | null> {
-  const dirs = await listRunDirs();
-  const found = dirs.find((d) => d.id === runId);
-  if (!found) {
-    return null;
-  }
-  return loadDerivedRun(found.id, found.dir);
+  const runs = await listRuns();
+  return runs.find((d) => d.run.id === runId) ?? null;
 }
 
 /** Group-by over `listRuns()` - no extra filesystem walk. */

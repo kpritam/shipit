@@ -42,6 +42,13 @@ const PIPELINE_ONLY_KEYS = new Set([
   "verify_fix_concerns",
   "tasks", // manifest.impl.tasks (per-task implement results)
   "tree_fingerprint", // gate
+  // manifest keys only /shipit-followup (watch-pr-comments.js) writes
+  "comments_seen",
+  "changed",
+  "replies_intended",
+  "publish",
+  "triage",
+  "fix",
 ]);
 
 function schemaFor(rel: string): ZodType | null {
@@ -58,6 +65,11 @@ function schemaFor(rel: string): ZodType | null {
   if (name.startsWith("07-fix.")) return S.FixSchema;
   if (name.startsWith("08-verify.")) return S.VerifySchema;
   if (name === "09-pr.json") return S.PrSchema;
+  // /shipit-followup (watch-pr-comments.js)
+  if (name === "01-collect.json") return S.CollectSchema;
+  if (name === "02-triage.json") return S.TriageSchema;
+  if (name.startsWith("03-address.")) return S.FixSchema;
+  if (name === "04-publish.json") return S.PublishSchema;
   if (name === "manifest.json") return S.ManifestSchema;
   if (name === "archive.json") return S.ArchiveSchema;
   return null;
@@ -163,6 +175,8 @@ describe("demo runs: the dashboard loads them", () => {
     expect(new Set(Object.values(statuses))).toEqual(
       new Set([
         "pr_opened",
+        "addressed",
+        "nothing_to_do",
         "blocked",
         "baseline_red",
         "needs_input",
@@ -201,7 +215,13 @@ describe("demo runs: the dashboard loads them", () => {
 
   it("reads the newer manifest fields", async () => {
     const runs = await listRuns();
-    const finished = runs.filter((d) => d.run.status !== "in_progress" && d.run.id !== "20261106-160455");
+    // A follow-up run's manifest is a smaller rollup: no counts or token total.
+    const finished = runs.filter(
+      (d) =>
+        d.run.status !== "in_progress" &&
+        d.run.id !== "20261106-160455" &&
+        !d.run.id.startsWith("pr-"),
+    );
     for (const d of finished) {
       expect(d.run.startedAt, d.run.id).toMatch(/Z$/);
       expect(d.run.counts.gate_runs, d.run.id).toBeTypeOf("number");
@@ -213,5 +233,45 @@ describe("demo runs: the dashboard loads them", () => {
     expect(repos.map((r) => r.repo)).toContain("acme/payments-api");
     expect(repos.map((r) => r.repo)).toContain("acme/web-console");
     expect(repos.map((r) => r.repo)).toContain("acme/search-indexer");
+  });
+
+  it("puts every run of a repo in one group, including runs with no PR", async () => {
+    const repos = await listRepos();
+    // Three real repos plus the in-flight run, which records no repo at all.
+    expect(repos.map((r) => r.repo).toSorted()).toEqual([
+      "acme/payments-api",
+      "acme/search-indexer",
+      "acme/web-console",
+      "not-recorded",
+    ]);
+    const web = repos.find((r) => r.repo === "acme/web-console")!;
+    expect(web.runs.map((d) => d.run.id).toSorted()).toEqual([
+      "20261106-160455",
+      "20261117-111840",
+      "pr-93-20261129-101500",
+    ]);
+  });
+
+  it("reads the verify-catch delta review, whose cycle is a string", async () => {
+    const d = (await listRuns()).find((r) => r.run.id === "20261117-111840")!;
+    const delta = d.stages.filter((s) => s.type === "review" && typeof s.cycle === "string");
+    expect(delta.map((s) => s.cycle)).toEqual(["verify-a1", "verify-a1"]);
+    expect(d.run.reviewLenses["review_cverify-a1"]).toHaveLength(2);
+  });
+
+  it("reads follow-up runs whose manifest.pr is a bare number", async () => {
+    const runs = await listRuns();
+    const addressed = runs.find((r) => r.run.status === "addressed")!;
+    const idle = runs.find((r) => r.run.status === "nothing_to_do")!;
+    expect(addressed.run.prNumber).toBe(93);
+    expect(addressed.stages.map((s) => s.id)).toEqual([
+      "collect",
+      "triage",
+      "address-a1",
+      "gate-a1",
+      "publish",
+    ]);
+    expect(idle.run.prNumber).toBe(219);
+    expect(idle.stages.map((s) => s.id)).toEqual(["collect"]);
   });
 });

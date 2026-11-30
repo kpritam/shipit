@@ -1,0 +1,2 @@
+{"id":"collect","event":"started","at":"2026-11-29T13:40:03Z"}
+{"id":"collect","artifactPath":"01-collect.json","workflowPhase":"Collect","type":"setup","model":"claude-haiku-5-5","effort":"low","parentIds":[]}

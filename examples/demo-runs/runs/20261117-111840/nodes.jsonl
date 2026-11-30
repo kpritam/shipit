@@ -68,9 +68,13 @@
 {"id":"gate-fix-verify-a1-a1","event":"started","at":"2026-11-17T13:13:32Z"}
 {"id":"fix-verify-a1-a1","artifactPath":"07-fix.verify-a1.a1.json","workflowPhase":"Fix","model":"claude-sonnet-5-5","effort":"xhigh","agentType":"shipit-fixer","type":"fix","parentIds":["verify-a1"]}
 {"id":"gate-fix-verify-a1-a1","artifactPath":"gates/09-fix-verify-a1-a1.json","workflowPhase":"Fix","type":"gate","model":"claude-haiku-5-5","effort":"low","agentType":"shipit-gate","target":"fix-verify-a1-a1","parentIds":["fix-verify-a1-a1"]}
-{"id":"verify-a2","event":"started","at":"2026-11-17T13:16:03Z"}
+{"id":"review-criteria-cverify-a1","event":"started","at":"2026-11-17T13:16:02Z"}
+{"id":"review-correctness-cverify-a1","event":"started","at":"2026-11-17T13:16:05Z"}
+{"id":"review-correctness-cverify-a1","artifactPath":"05-review.cverify-a1.correctness.json","workflowPhase":"Verify","type":"review","model":"claude-sonnet-5-5","effort":"high","agentType":"shipit-reviewer","cycle":"verify-a1","groupId":"review-cverify-a1","parentIds":["fix-verify-a1-a1"]}
+{"id":"review-criteria-cverify-a1","artifactPath":"05-review.cverify-a1.criteria.json","workflowPhase":"Verify","type":"review","model":"claude-sonnet-5-5","effort":"high","agentType":"shipit-reviewer","cycle":"verify-a1","groupId":"review-cverify-a1","parentIds":["fix-verify-a1-a1"]}
+{"id":"verify-a2","event":"started","at":"2026-11-17T13:19:38Z"}
 {"id":"verify-a2","artifactPath":"08-verify.a2.json","workflowPhase":"Verify","type":"verify","model":"claude-sonnet-5-5","effort":"high","agentType":"shipit-verifier","parentIds":["fix-verify-a1-a1"]}
-{"id":"pr","event":"started","at":"2026-11-17T13:26:27Z"}
+{"id":"pr","event":"started","at":"2026-11-17T13:26:37Z"}
 {"id":"pr","artifactPath":"09-pr.json","workflowPhase":"PR","type":"pr","model":"claude-haiku-5-5","effort":"low","agentType":"shipit-pr","parentIds":["verify-a2"]}
 {"id":"manifest","artifactPath":"manifest.json","workflowPhase":"Archive","type":"archive","model":"claude-haiku-5-5","effort":"low","parentIds":["pr"]}
-{"id":"archive","event":"started","at":"2026-11-17T13:27:33Z"}
+{"id":"archive","event":"started","at":"2026-11-17T13:28:33Z"}

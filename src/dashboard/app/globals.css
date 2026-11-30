@@ -388,6 +388,17 @@ html[data-motion="off"] .toggle i {
   font-style: normal;
 }
 
+/* A value the run never recorded, in place of a number: gap hue, label type,
+ * never a zero. Inline sibling of the .gapt tag for table cells and readouts. */
+.nr {
+  color: var(--gap);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
 .lens {
   display: inline-block;
   font-size: 9px;
@@ -768,9 +779,9 @@ html[data-motion="off"] .toggle i {
 /* aggregate readout rail - a strip of instruments, not a hero tile */
 .ticker {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   background: var(--bg-2);
-  overflow-x: auto;
 }
 .ticker .tk {
   padding: 8px 16px 7px;
@@ -824,9 +835,14 @@ html[data-motion="off"] .toggle i {
 }
 .ticker .tk-title {
   margin-left: auto;
+  flex: 1 1 260px;
+  justify-content: flex-end;
+  text-align: right;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
-  padding: 0 16px;
+  padding: 6px 16px;
   border-right: 0;
   color: var(--ink-3);
   font-size: 9px;

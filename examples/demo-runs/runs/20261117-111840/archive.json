@@ -20,6 +20,8 @@
     "05-review.c1.criteria.json",
     "05-review.c1.security.json",
     "05-review.c2.correctness.json",
+    "05-review.cverify-a1.correctness.json",
+    "05-review.cverify-a1.criteria.json",
     "06-judge.c0.json",
     "06-judge.c1.json",
     "06-judge.c2.json",

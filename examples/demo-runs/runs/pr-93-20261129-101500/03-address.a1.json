@@ -1,0 +1,21 @@
+{
+  "resolutions": [
+    {
+      "id": "c1",
+      "action": "fixed",
+      "detail": "SessionExpiryDialog stores the opener on open and focuses it on close.",
+      "evidence": "SessionExpiryDialog.tsx:44-61; new test 'returns focus to the opener'"
+    },
+    {
+      "id": "c2",
+      "action": "rejected",
+      "detail": "refresh() already coalesces concurrent calls through the shared in-flight promise, so a second tab cannot double-fire it.",
+      "evidence": "AuthProvider.tsx:96-110 (inFlightRefresh); session.test.ts 'coalesces concurrent refreshes'"
+    }
+  ],
+  "changed_files": [
+    "src/features/session/SessionExpiryDialog.tsx",
+    "src/features/session/SessionExpiryDialog.test.tsx"
+  ],
+  "out_of_scope_observations": []
+}

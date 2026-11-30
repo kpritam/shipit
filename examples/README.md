@@ -1,6 +1,6 @@
 # Demo runs
 
-`demo-runs/runs/` holds 12 fictional ShipIt runs, so you can explore the dashboard without running the pipeline. The repos (`acme/payments-api`, `acme/web-console`, `acme/search-indexer`), people, code and pull requests are all made up.
+`demo-runs/runs/` holds 14 fictional ShipIt runs, so you can explore the dashboard without running the pipeline. The repos (`acme/payments-api`, `acme/web-console`, `acme/search-indexer`), people, code and pull requests are all made up.
 
 ## View the demo
 
@@ -22,7 +22,7 @@ Open the URL Next.js prints (usually http://localhost:3000).
 | `20261106-160455` | web-console | pr_opened | An older run: no `nodes.jsonl`, `counts` or `tokens_total`, and one stage artifact missing |
 | `20261108-084700` | search-indexer | pr_opened | Clean first pass |
 | `20261112-143010` | payments-api | pr_opened | Clean pass, judge drops two `unknown` findings |
-| `20261117-111840` | web-console | pr_opened | 2 fix cycles, a fix that needed the escalated attempt, and a verify catch |
+| `20261117-111840` | web-console | pr_opened | 2 fix cycles, a fix that needed the escalated attempt, and a verify catch with its delta re-review (cycle `verify-a1`) |
 | `20261119-201512` | search-indexer | needs_input | Plan stopped on open questions |
 | `20261121-102233` | payments-api | blocked | Gate stayed red after 3 implement attempts |
 | `20261123-141205` | payments-api | budget_exhausted | Stopped before Verify at its token budget |
@@ -30,8 +30,10 @@ Open the URL Next.js prints (usually http://localhost:3000).
 | `20261126-093010` | payments-api | baseline_red | The repo's own gate was red before any change |
 | `20261128-154210` | search-indexer | pr_failed | Trivial task (2 lenses, no locate); the PR could not be opened |
 | `20261129-224512` | web-console | in progress | No manifest yet; two review lenses still running |
+| `pr-93-20261129-101500` | web-console | addressed | A `/shipit-followup` run: `manifest.pr` is a bare number, one comment fixed, one rejected with evidence |
+| `pr-219-20261129-134000` | payments-api | nothing_to_do | A `/shipit-followup` run where every thread was already resolved |
 
-Runs without a pull request group under the repo's directory name, and the in-flight run, which has no manifest yet, under `unknown-repo`. That is how the dashboard derives repo identity today.
+A run with no PR URL is matched to the `org/repo` its sibling PR runs recorded, so every run of a repo groups together. The in-flight run records no repo anywhere yet, so it sits in its own "Repo not recorded" group.
 
 ## Regenerate and check
 

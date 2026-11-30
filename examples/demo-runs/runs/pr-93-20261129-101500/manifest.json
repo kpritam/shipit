@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "status": "addressed",
+  "run_id": "20261129-101500",
+  "pr": 93,
+  "repo": "/home/dev/src/acme/web-console",
+  "gate_command": "npm run check",
+  "stages": [
+    "collect",
+    "triage",
+    "address-a1",
+    "gate-a1",
+    "publish"
+  ],
+  "started_at": "2026-11-29T10:15:00Z",
+  "strong_model": "claude-opus-5-5",
+  "branch": "shipit/session-expiry-warning",
+  "changed": 2,
+  "replies_intended": 4,
+  "publish": {
+    "pushed": true,
+    "replies_posted": 4,
+    "failures": []
+  },
+  "gate": {
+    "passed": true,
+    "command": "npm run check",
+    "failures": [],
+    "log_path": "/home/dev/.shipit/runs/pr-93-20261129-101500/gates/a1.log"
+  },
+  "fix": {
+    "resolutions": [
+      {
+        "id": "c1",
+        "action": "fixed",
+        "detail": "SessionExpiryDialog stores the opener on open and focuses it on close.",
+        "evidence": "SessionExpiryDialog.tsx:44-61; new test 'returns focus to the opener'"
+      },
+      {
+        "id": "c2",
+        "action": "rejected",
+        "detail": "refresh() already coalesces concurrent calls through the shared in-flight promise, so a second tab cannot double-fire it.",
+        "evidence": "AuthProvider.tsx:96-110 (inFlightRefresh); session.test.ts 'coalesces concurrent refreshes'"
+      }
+    ],
+    "changed_files": [
+      "src/features/session/SessionExpiryDialog.tsx",
+      "src/features/session/SessionExpiryDialog.test.tsx"
+    ],
+    "out_of_scope_observations": []
+  },
+  "triage": {
+    "items": [
+      {
+        "id": "c1",
+        "kind": "code_change",
+        "ask": "Restore focus to the opener on close",
+        "file": "src/features/session/SessionExpiryDialog.tsx",
+        "line": 58,
+        "change": "Store document.activeElement on open and focus it in the close handler.",
+        "reply": "Good catch. Focus now returns to the opener.",
+        "evidence": ""
+      },
+      {
+        "id": "c2",
+        "kind": "code_change",
+        "ask": "Debounce the session refresh call",
+        "file": "src/auth/AuthProvider.tsx",
+        "line": 112,
+        "change": "Debounce refresh() by 500 ms.",
+        "reply": "Looked at this closely, see below.",
+        "evidence": ""
+      },
+      {
+        "id": "c3",
+        "kind": "question",
+        "ask": "Why a 60 second warning?",
+        "file": "src/features/session/SessionExpiryDialog.tsx",
+        "line": 14,
+        "change": "",
+        "reply": "WARN_BEFORE_MS is 120000 (two minutes), per the task. The 60 s you see is the countdown's initial tick, not the threshold.",
+        "evidence": ""
+      },
+      {
+        "id": "c4",
+        "kind": "acknowledge",
+        "ask": "Praise for the live region",
+        "change": "",
+        "reply": "Thanks.",
+        "evidence": ""
+      }
+    ],
+    "summary": "Two code changes, one question answered from the code, one acknowledgement."
+  }
+}

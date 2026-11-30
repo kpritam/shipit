@@ -54,14 +54,19 @@ function Cell({
 }
 
 function PrValue({ pr, prNumber }: { pr: Run["pr"]; prNumber: number | null }) {
-  if (!pr?.url) {
-    return <span className="dim">not opened</span>;
+  if (pr?.url) {
+    return (
+      <a href={pr.url} target="_blank" rel="noopener">
+        #{prNumber ?? "?"} ↗
+      </a>
+    );
   }
-  return (
-    <a href={pr.url} target="_blank" rel="noopener">
-      #{prNumber ?? "?"} ↗
-    </a>
-  );
+  // A follow-up run records only the PR number (no URL) - the PR exists, it
+  // just cannot be linked from here.
+  if (prNumber != null) {
+    return <span className="num">#{prNumber}</span>;
+  }
+  return <span className="dim">not opened</span>;
 }
 
 function StartedValue({

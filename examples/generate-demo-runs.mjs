@@ -70,7 +70,7 @@ class Run {
   constructor(spec) {
     this.spec = spec;
     this.rng = mulberry32(hashString(spec.id));
-    this.t = runIdToMs(spec.id);
+    this.t = spec.startMs ?? runIdToMs(spec.id);
     this.runDir = `${RUN_ROOT}/${spec.id}`;
     this.files = {}; // relPath -> JSON value
     this.events = []; // {file: 'timeline'|'nodes', at, seq, line}
@@ -612,6 +612,37 @@ function simulate(spec) {
     });
     fixes.push(vfix.result);
     verifyFixAttempts = vfix.attempts;
+
+    /* A verify-catch fix edits code after the judge passed it, so the pipeline
+     * re-reviews just that delta with the criteria and correctness lenses
+     * (reviewLens(lens, plan, 'Verify', `verify-a${attempt}`, fixId)). Their
+     * cycle is the string "verify-a1", not a number, and no judge follows. */
+    const cyc = `verify-a${attempt}`;
+    const fixId = `fix-verify-a${attempt}-a${vfix.attempts}`;
+    const delta = ["criteria", "correctness"].map((lens) => ({
+      lens,
+      findings: v.delta?.[lens] ?? [],
+      coverage_notes: v.deltaCoverage?.[lens] ?? defaultCoverage(lens),
+    }));
+    R.parallel(
+      "Verify",
+      delta.map((r) => ({
+        id: `review-${r.lens}-c${cyc}`,
+        relPath: `05-review.c${cyc}.${r.lens}.json`,
+        value: r,
+        meta: {
+          type: "review",
+          model: "sonnet",
+          effort: "high",
+          agentType: "shipit-reviewer",
+          cycle: cyc,
+          groupId: `review-c${cyc}`,
+          parentIds: [fixId],
+        },
+        secs: [90, 240],
+      })),
+    );
+    allReviews.push(...delta);
   }
 
   /* 10. PR */
@@ -665,6 +696,142 @@ function simulate(spec) {
     verify_fix_concerns: [],
   });
   return writeOut(R, spec, repoPath, status, extra);
+}
+
+/* ------------------------------------------------------------------ *
+ * /shipit-followup runs (.claude/workflows/watch-pr-comments.js): collect,
+ * triage, address, gate, publish. Its manifest is a smaller rollup than
+ * task-pipeline.js's, and `pr` is a bare number, not the pr stage's object.
+ * ------------------------------------------------------------------ */
+function simulateFollowup(spec) {
+  const R = new Run({ ...spec, legacy: false });
+  const repoPath = `/home/dev/src/acme/${spec.repo}`;
+  let status = null;
+  let extra = {};
+  let gateResult = null;
+  let fix = null;
+
+  R.stage(
+    "collect",
+    "01-collect.json",
+    spec.collect,
+    "Collect",
+    { type: "setup", model: "haiku", effort: "low", parentIds: [] },
+    [25, 60],
+  );
+  const open = spec.collect.comments.filter((c) => !c.resolved);
+  if (!open.length) {
+    status = "nothing_to_do";
+    extra = { pr: spec.pr.number, comments_seen: spec.collect.comments.length };
+    return writeFollowup(R, spec, repoPath, status, extra);
+  }
+
+  const triage = spec.triage;
+  R.stage(
+    "triage",
+    "02-triage.json",
+    triage,
+    "Triage",
+    { type: "plan", model: "opus", effort: "high", parentIds: ["collect"] },
+    [90, 220],
+  );
+  const toChange = triage.items.filter((i) => i.kind === "code_change");
+
+  if (toChange.length) {
+    fix = spec.address;
+    const start = R.t + R.secs(2, 6);
+    R.started("address-a1", start);
+    const end = start + R.secs(180, 420);
+    const fixMeta = {
+      type: "fix",
+      model: "sonnet",
+      effort: "xhigh",
+      agentType: "shipit-fixer",
+      parentIds: ["triage"],
+    };
+    R.keep("address-a1", fix, fixMeta);
+    const done = R.persist("03-address.a1.json", "address-a1", fix, "Address", fixMeta, end);
+
+    const gStart = done + R.secs(1, 4);
+    R.started("gate-a1", gStart);
+    const gEnd = gStart + R.secs(70, 150);
+    gateResult = {
+      passed: true,
+      command: spec.gate,
+      failures: [],
+      log_path: `${R.runDir}/gates/a1.log`,
+    };
+    const gateMeta = {
+      type: "gate",
+      model: "haiku",
+      effort: "low",
+      agentType: "shipit-gate",
+      parentIds: ["address-a1"],
+    };
+    R.keep("gate-a1", gateResult, gateMeta);
+    R.t = R.persist("gates/a1.json", "gate-a1", gateResult, "Address", gateMeta, gEnd);
+  }
+
+  const publish = spec.publish;
+  R.stage(
+    "publish",
+    "04-publish.json",
+    { ...publish, ...(publish.pushed ? { commit_sha: R.hex(40) } : {}) },
+    "Publish",
+    {
+      type: "pr",
+      model: "haiku",
+      effort: "low",
+      agentType: "shipit-pr",
+      parentIds: [gateResult ? "gate-a1" : "triage"],
+    },
+    [30, 80],
+  );
+  status = "addressed";
+  extra = {
+    pr: spec.pr.number,
+    branch: spec.pr.branch,
+    changed: toChange.length,
+    replies_intended: triage.items.length,
+    publish,
+    gate: gateResult,
+    fix,
+    triage,
+  };
+  return writeFollowup(R, spec, repoPath, status, extra);
+}
+
+function writeFollowup(R, spec, repoPath, status, extra) {
+  const dir = path.join(OUT, spec.id);
+  fs.mkdirSync(dir, { recursive: true });
+  const at = R.t + R.secs(3, 8);
+  const manifest = {
+    schema_version: 1,
+    status,
+    run_id: spec.runId,
+    pr: spec.pr.number,
+    repo: repoPath,
+    gate_command: spec.gate,
+    stages: R.trace.map((t) => t.stage),
+    started_at: iso(spec.startMs),
+    strong_model: MODEL.opus,
+    ...extra,
+  };
+  R.persist("manifest.json", "manifest", manifest, "Publish", undefined, at);
+  for (const [rel, value] of Object.entries(R.files)) {
+    const p = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, JSON.stringify(value, null, 2) + "\n");
+  }
+  const ordered = R.events.toSorted((a, b) => a.at - b.at || a.seq - b.seq);
+  const lines = (file) =>
+    ordered
+      .filter((e) => e.file === file)
+      .map((e) => JSON.stringify(e.line))
+      .join("\n") + "\n";
+  fs.writeFileSync(path.join(dir, "timeline.jsonl"), lines("timeline"));
+  fs.writeFileSync(path.join(dir, "nodes.jsonl"), lines("nodes"));
+  return { id: spec.id, status, files: Object.keys(R.files).length };
 }
 
 function defaultCoverage(lens) {
@@ -2227,11 +2394,77 @@ RUNS.push({
   pr: { number: 351, branch: "shipit/fix-batch-size-help-typo" },
 });
 
+/* ------------------------------------------------------------------ *
+ * /shipit-followup runs: answering review comments on an open PR.
+ * ------------------------------------------------------------------ */
+const FOLLOWUPS = [];
+
+FOLLOWUPS.push({
+  id: "pr-93-20261129-101500",
+  runId: "20261129-101500",
+  startMs: Date.UTC(2026, 10, 29, 10, 15, 0),
+  repo: "web-console",
+  gate: WEB_GATE,
+  pr: { number: 93, branch: "shipit/session-expiry-warning" },
+  collect: {
+    on_branch: "shipit/session-expiry-warning",
+    head_sha: "94a0421e5c1d7b3a8f20c6d94b1e07a35f8c2d16",
+    base_branch: "main",
+    tree_clean: true,
+    pr_state: "OPEN",
+    comments: [
+      { id: "c1", author: "reviewer-1", body: "Focus should return to the element that opened the dialog when it closes.", file: "src/features/session/SessionExpiryDialog.tsx", line: 58, thread: "t1", resolved: false, is_review_body: false },
+      { id: "c2", author: "reviewer-1", body: "Please debounce the refresh call; two tabs can fire it at once.", file: "src/auth/AuthProvider.tsx", line: 112, thread: "t2", resolved: false, is_review_body: false },
+      { id: "c3", author: "reviewer-2", body: "Why 60 seconds and not 120?", file: "src/features/session/SessionExpiryDialog.tsx", line: 14, thread: "t3", resolved: false, is_review_body: false },
+      { id: "c4", author: "reviewer-2", body: "Nice use of the live region.", thread: "t4", resolved: false, is_review_body: true },
+      { id: "c5", author: "reviewer-1", body: "Typo in the changelog entry.", file: "CHANGELOG.md", line: 4, thread: "t5", resolved: true, is_review_body: false },
+    ],
+  },
+  triage: {
+    items: [
+      { id: "c1", kind: "code_change", ask: "Restore focus to the opener on close", file: "src/features/session/SessionExpiryDialog.tsx", line: 58, change: "Store document.activeElement on open and focus it in the close handler.", reply: "Good catch. Focus now returns to the opener.", evidence: "" },
+      { id: "c2", kind: "code_change", ask: "Debounce the session refresh call", file: "src/auth/AuthProvider.tsx", line: 112, change: "Debounce refresh() by 500 ms.", reply: "Looked at this closely, see below.", evidence: "" },
+      { id: "c3", kind: "question", ask: "Why a 60 second warning?", file: "src/features/session/SessionExpiryDialog.tsx", line: 14, change: "", reply: "WARN_BEFORE_MS is 120000 (two minutes), per the task. The 60 s you see is the countdown's initial tick, not the threshold.", evidence: "" },
+      { id: "c4", kind: "acknowledge", ask: "Praise for the live region", change: "", reply: "Thanks.", evidence: "" },
+    ],
+    summary: "Two code changes, one question answered from the code, one acknowledgement.",
+  },
+  address: {
+    resolutions: [
+      { id: "c1", action: "fixed", detail: "SessionExpiryDialog stores the opener on open and focuses it on close.", evidence: "SessionExpiryDialog.tsx:44-61; new test 'returns focus to the opener'" },
+      { id: "c2", action: "rejected", detail: "refresh() already coalesces concurrent calls through the shared in-flight promise, so a second tab cannot double-fire it.", evidence: "AuthProvider.tsx:96-110 (inFlightRefresh); session.test.ts 'coalesces concurrent refreshes'" },
+    ],
+    changed_files: ["src/features/session/SessionExpiryDialog.tsx", "src/features/session/SessionExpiryDialog.test.tsx"],
+    out_of_scope_observations: [],
+  },
+  publish: { pushed: true, replies_posted: 4, failures: [] },
+});
+
+FOLLOWUPS.push({
+  id: "pr-219-20261129-134000",
+  runId: "20261129-134000",
+  startMs: Date.UTC(2026, 10, 29, 13, 40, 0),
+  repo: "payments-api",
+  gate: PAY_GATE,
+  pr: { number: 219, branch: "shipit/webhook-retry-backoff" },
+  collect: {
+    on_branch: "shipit/webhook-retry-backoff",
+    head_sha: "5d2f7a90c3e148b6a7d05f19e2c84b3a6f01d9e7",
+    base_branch: "main",
+    tree_clean: true,
+    pr_state: "OPEN",
+    comments: [
+      { id: "c1", author: "reviewer-1", body: "Cap the backoff at 5 minutes.", file: "internal/webhooks/retry.go", line: 31, thread: "t1", resolved: true, is_review_body: false },
+      { id: "c2", author: "reviewer-2", body: "LGTM once CI is green.", thread: "t2", resolved: true, is_review_body: true },
+    ],
+  },
+});
+
 /* ------------------------------------------------------------------ */
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
-const results = RUNS.map(simulate);
+const results = [...RUNS.map(simulate), ...FOLLOWUPS.map(simulateFollowup)];
 for (const r of results) {
   console.log(`${r.id}  ${r.status.padEnd(12)}  ${r.files} artifact files`);
 }

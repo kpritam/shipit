@@ -1,5 +1,6 @@
 import {
   ArchiveSchema,
+  CollectSchema,
   DeslopSchema,
   FixSchema,
   GateSchema,
@@ -10,11 +11,14 @@ import {
   NodeFactSchema,
   PlanSchema,
   PrSchema,
+  PublishSchema,
   ReviewSchema,
   SetupSchema,
   TestDeslopSchema,
   TimelineEntrySchema,
+  TriageSchema,
   VerifySchema,
+  reviewLensKey,
 } from "./schema";
 import type {
   Archive,
@@ -360,6 +364,40 @@ export interface ParsedRun {
   pending: PendingStage[];
 }
 
+/** `manifest.pr` is the `pr` stage's object for a /shipit run and a bare PR
+ * number for a /shipit-followup run (which never opens a PR, only pushes to
+ * one). Both become the same two fields the UI reads: `pr` carries what the
+ * manifest recorded (a number-only manifest has no URL, so `url` stays empty
+ * and nothing links out) and `prNumber` is the number itself. */
+export function bridgeManifestPr(manifest: Manifest): {
+  pr: ParsedRun["pr"];
+  prNumber: number | null;
+} {
+  const raw = manifest.pr;
+  if (typeof raw === "number") {
+    const prNumber = Number.isInteger(raw) && raw > 0 ? raw : null;
+    return {
+      prNumber,
+      pr: prNumber
+        ? { url: "", branch: manifest.branch ?? "", base: "", commitSha: "", title: "" }
+        : null,
+    };
+  }
+  if (!raw) {
+    return { pr: null, prNumber: null };
+  }
+  return {
+    prNumber: raw.pr_url ? Number(/\/pulls?\/(\d+)/.exec(raw.pr_url)?.[1]) || null : null,
+    pr: {
+      url: raw.pr_url ?? "",
+      branch: raw.branch ?? "",
+      base: raw.base ?? "",
+      commitSha: raw.commit_sha ?? "",
+      title: raw.title ?? "",
+    },
+  };
+}
+
 export async function parseRun(input: RawRunInputs): Promise<ParsedRun> {
   const manifest = ManifestSchema.parse(input.manifestRaw ?? {});
   const archive = ArchiveSchema.parse(input.archiveRaw) ?? {};
@@ -400,8 +438,7 @@ export async function parseRun(input: RawRunInputs): Promise<ParsedRun> {
   // that must not read as "still coming."
   const pending = manifest.status ? [] : computePending(stages);
 
-  const pr = manifest.pr ?? null;
-  const prNumber = pr?.pr_url ? Number(/\/pulls?\/(\d+)/.exec(pr.pr_url)?.[1]) || null : null;
+  const { pr, prNumber } = bridgeManifestPr(manifest);
 
   return {
     manifest,
@@ -409,16 +446,68 @@ export async function parseRun(input: RawRunInputs): Promise<ParsedRun> {
     archive,
     reviewLenses,
     pending,
-    pr: pr
-      ? {
-          url: pr.pr_url ?? "",
-          branch: pr.branch ?? "",
-          base: pr.base ?? "",
-          commitSha: pr.commit_sha ?? "",
-          title: pr.title ?? "",
-        }
-      : null,
+    pr,
     prNumber,
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ * Follow-up stages - what watch-pr-comments.js writes for collect,
+ * triage and publish.
+ * ------------------------------------------------------------------ */
+
+type StageCommon = Pick<
+  Stage,
+  "id" | "model" | "effort" | "groupId" | "parentIds" | "attempt" | "cycle" | "target" | "at"
+>;
+
+function collectStage(common: StageCommon, collect: ReturnType<typeof CollectSchema.parse>): Stage {
+  const comments = collect?.comments ?? [];
+  const open = comments.filter((c) => !c.resolved).length;
+  return {
+    ...common,
+    phase: "kickoff",
+    type: "setup",
+    label: "Collect PR comments",
+    status: collect ? statusFrom(collect.tree_clean) : "info",
+    summary: collect
+      ? `${open} of ${comments.length} comment(s) unresolved on ${collect.on_branch ?? "an unrecorded branch"}.${
+          collect.tree_clean === false ? " Working tree was not clean." : ""
+        }`
+      : "Collect artifact not recorded.",
+    detail: collect ?? { evidenceGap: true, note: "No collect artifact was found for this run." },
+  };
+}
+
+function triageStage(common: StageCommon, triage: ReturnType<typeof TriageSchema.parse>): Stage {
+  const items = triage?.items ?? [];
+  const changes = items.filter((i) => i.kind === "code_change").length;
+  return {
+    ...common,
+    phase: "kickoff",
+    type: "plan",
+    label: "Triage comments",
+    status: triage ? "pass" : "info",
+    summary: triage
+      ? `${items.length} comment(s) triaged: ${changes} code change(s), ${items.length - changes} reply-only.`
+      : "Triage artifact not recorded.",
+    detail: triage ?? { evidenceGap: true, note: "No triage artifact was found for this run." },
+  };
+}
+
+function publishStage(common: StageCommon, publish: ReturnType<typeof PublishSchema.parse>): Stage {
+  return {
+    ...common,
+    phase: "ship",
+    type: "pr",
+    label: "Publish replies",
+    status: publish ? (publish.failures?.length ? "fail" : "pass") : "info",
+    summary: publish
+      ? `${publish.pushed ? "Pushed" : "Nothing pushed"}; ${publish.replies_posted ?? 0} repl${
+          publish.replies_posted === 1 ? "y" : "ies"
+        } posted${publish.failures?.length ? `, ${publish.failures.length} failure(s)` : ""}.`
+      : "Publish artifact not recorded.",
+    detail: publish ?? { evidenceGap: true, note: "No publish artifact was found for this run." },
   };
 }
 
@@ -463,7 +552,9 @@ async function buildFromDeclaredNodes(
       parentIds: n.parentIds,
       attempt: n.attempt,
       cycle: n.cycle,
-      target: n.target,
+      // task-pipeline.js names a gate's target; watch-pr-comments.js does not,
+      // but a gate's only parent is the stage it ran after.
+      target: n.target ?? (type === "gate" ? n.parentIds?.[0] : undefined),
       at: timelineAt.get(id) ?? null,
     };
     const artifactPath = n.artifactPath;
@@ -490,6 +581,24 @@ async function buildFromDeclaredNodes(
               command: manifest.gate_command,
             },
       });
+      continue;
+    }
+
+    // Follow-up runs (watch-pr-comments.js) reuse the setup/plan/pr stage types
+    // for collect/triage/publish but write different artifacts; read each with
+    // its own schema so none of them is mistaken for a baseline or a PR open.
+    if (type === "setup" && id === "collect") {
+      stages.push(collectStage(common, CollectSchema.parse(raw)));
+      continue;
+    }
+
+    if (type === "plan" && id === "triage") {
+      stages.push(triageStage(common, TriageSchema.parse(raw)));
+      continue;
+    }
+
+    if (type === "pr" && id === "publish") {
+      stages.push(publishStage(common, PublishSchema.parse(raw)));
       continue;
     }
 
@@ -623,8 +732,7 @@ async function buildFromDeclaredNodes(
         },
       });
       if (review && n.cycle != null) {
-        const key = `judge_c${n.cycle}`;
-        (reviewLenses[key] ??= []).push(review);
+        (reviewLenses[reviewLensKey(n.cycle)] ??= []).push(review);
       }
       continue;
     }
@@ -657,11 +765,16 @@ async function buildFromDeclaredNodes(
       const rejected = resolutions.filter((r) => r.action === "rejected").length;
       const blocked = resolutions.filter((r) => r.action === "blocked").length;
       const isVerifyFix = id.startsWith("fix-verify-");
+      const isAddress = id.startsWith("address-");
       stages.push({
         ...common,
-        phase: isVerifyFix ? "verify" : "review-loop",
+        phase: isVerifyFix ? "verify" : isAddress ? "implement" : "review-loop",
         type: "fix",
-        label: isVerifyFix ? "Fix — verify catch" : `Fix — cycle ${n.cycle ?? 0}`,
+        label: isVerifyFix
+          ? "Fix — verify catch"
+          : isAddress
+            ? `Address comments — attempt ${(n.attempt ?? id.split("-a").at(-1) ?? "1").replace(/^a/, "")}`
+            : `Fix — cycle ${n.cycle ?? 0}`,
         status: fix ? "pass" : "info",
         summary: fix
           ? `${fixed} fixed${rejected ? `, ${rejected} rejected` : ""}${blocked ? `, ${blocked} blocked` : ""}.`

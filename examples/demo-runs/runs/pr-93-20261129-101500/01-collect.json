@@ -1,0 +1,57 @@
+{
+  "on_branch": "shipit/session-expiry-warning",
+  "head_sha": "94a0421e5c1d7b3a8f20c6d94b1e07a35f8c2d16",
+  "base_branch": "main",
+  "tree_clean": true,
+  "pr_state": "OPEN",
+  "comments": [
+    {
+      "id": "c1",
+      "author": "reviewer-1",
+      "body": "Focus should return to the element that opened the dialog when it closes.",
+      "file": "src/features/session/SessionExpiryDialog.tsx",
+      "line": 58,
+      "thread": "t1",
+      "resolved": false,
+      "is_review_body": false
+    },
+    {
+      "id": "c2",
+      "author": "reviewer-1",
+      "body": "Please debounce the refresh call; two tabs can fire it at once.",
+      "file": "src/auth/AuthProvider.tsx",
+      "line": 112,
+      "thread": "t2",
+      "resolved": false,
+      "is_review_body": false
+    },
+    {
+      "id": "c3",
+      "author": "reviewer-2",
+      "body": "Why 60 seconds and not 120?",
+      "file": "src/features/session/SessionExpiryDialog.tsx",
+      "line": 14,
+      "thread": "t3",
+      "resolved": false,
+      "is_review_body": false
+    },
+    {
+      "id": "c4",
+      "author": "reviewer-2",
+      "body": "Nice use of the live region.",
+      "thread": "t4",
+      "resolved": false,
+      "is_review_body": true
+    },
+    {
+      "id": "c5",
+      "author": "reviewer-1",
+      "body": "Typo in the changelog entry.",
+      "file": "CHANGELOG.md",
+      "line": 4,
+      "thread": "t5",
+      "resolved": true,
+      "is_review_body": false
+    }
+  ]
+}

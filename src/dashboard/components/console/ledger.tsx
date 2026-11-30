@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { SCORE_KEYS } from "@/lib/constants";
-import { buildUnits, fmtClock } from "@/lib/derive";
+import { buildUnits, evidenceLabel, fmtClock, fmtScore, outcomeLabel } from "@/lib/derive";
 import type { DerivedRun, LedgerUnit } from "@/lib/derive";
-import { GapBadge, LensChip, StatusBadge, WarnBadge } from "@/components/badges";
+import type { Stage } from "@/lib/schema";
+import { GapBadge, LensChip, NotRecorded, StatusBadge, WarnBadge } from "@/components/badges";
 import { Expandable } from "@/components/expandable";
 import { useGraphPeek } from "./graph-peek";
 
@@ -16,6 +17,7 @@ interface MustFixItem {
 }
 interface Resolution {
   item?: string;
+  id?: string;
   action?: string;
   detail?: string;
   evidence?: string;
@@ -31,10 +33,10 @@ function CycScores({
   return (
     <div className="cyc-sc">
       {SCORE_KEYS.map((sk) => {
-        const v = scores?.[sk.k] ?? 0;
+        const v = scores?.[sk.k];
         const p = prev ? prev[sk.k] : null;
         let dd: "up" | "dn" | undefined;
-        if (p != null) {
+        if (v != null && p != null) {
           if (v > p) {
             dd = "up";
           } else if (v < p) {
@@ -46,13 +48,24 @@ function CycScores({
           <d key={sk.k}>
             <span className="lbl">{sk.abbr}</span>
             <v className="num">
-              {v.toFixed(2)}
+              {fmtScore(v) ?? <NotRecorded />}
               {glyph && <u data-d={dd}>{glyph}</u>}
             </v>
           </d>
         );
       })}
     </div>
+  );
+}
+
+/** A gate stage's own verdict as a badge: pass, fail, or "info" when its
+ * artifact was never recorded - never assumed to have passed. */
+function GateBadge({ gate, command }: { gate: Stage; command: string }) {
+  return (
+    <StatusBadge
+      status={gate.status === "pass" || gate.status === "fail" ? gate.status : "info"}
+      text={`gate ${command || "not recorded"}`}
+    />
   );
 }
 
@@ -95,7 +108,7 @@ export function RsCard({
       <div className="rs-top">
         <span className="mf-n">{n}</span>
         <StatusBadge status="pass" text={res.action ?? "fixed"} />
-        <span className="mf-file">{res.item}</span>
+        <span className="mf-file">{res.item ?? res.id}</span>
       </div>
       <Expandable text={res.detail} limit={165} />
       {res.evidence && (
@@ -202,6 +215,7 @@ function CycleCard({
   const j = unit.judge;
   const det = j.detail ?? {};
   const pass = !!det.pass;
+  const judgeGap = !!det.evidenceGap;
   const mustFix: MustFixItem[] = det.must_fix ?? [];
   const resolutions: Resolution[] = unit.fix ? (unit.fix.detail?.resolutions ?? []) : [];
   const n = Math.max(mustFix.length, resolutions.length);
@@ -216,7 +230,11 @@ function CycleCard({
     >
       <div className="cyc-hd">
         <span className="cyc-n">cycle {unit.cycle}</span>
-        <StatusBadge status={pass ? "pass" : "fail"} text={pass ? "judge pass" : "judge fail"} />
+        {judgeGap ? (
+          <GapBadge text="judge not recorded" />
+        ) : (
+          <StatusBadge status={pass ? "pass" : "fail"} text={pass ? "judge pass" : "judge fail"} />
+        )}
         {unit.fix && <StatusBadge status="pass" text={`fix ${resolutions.length}`} />}
         <span className="clk">{j.at ? fmtClock(j.at) : "no time"}</span>
         <Link className="zoom" href={`/runs/${runId}?stage=${j.id}`}>
@@ -244,13 +262,19 @@ function CycleCard({
       </div>
       <div className="cyc-foot">
         <span className="lbl">deferred</span>
-        <v>{det.deferred_count ?? 0}</v>
+        <v>{judgeGap ? <NotRecorded /> : (det.deferred_count ?? 0)}</v>
         <span className="lbl">dropped</span>
-        <v>{det.dropped_count ?? 0}</v>
-        {unit.gate && <StatusBadge status="pass" text={`gate ${gateCommand}`} />}
+        <v>{judgeGap ? <NotRecorded /> : (det.dropped_count ?? 0)}</v>
+        {unit.gate && <GateBadge gate={unit.gate} command={gateCommand} />}
       </div>
     </article>
   );
+}
+
+interface VerdictRow {
+  criterion?: string;
+  verdict?: string;
+  observed?: string;
 }
 
 function CatchCard({
@@ -258,35 +282,60 @@ function CatchCard({
   runId,
   live,
   gateCommand,
+  runStatus,
+  judgeVerdict,
 }: {
   unit: LedgerUnit & { kind: "catch" };
   runId: string;
   live: boolean;
   gateCommand: string;
+  runStatus: string;
+  judgeVerdict: "pass" | "fail" | null;
 }) {
   const v = unit.verify;
   const det = v.detail ?? {};
   const resolutions: Resolution[] = unit.fix ? (unit.fix.detail?.resolutions ?? []) : [];
   const stageIds = [v.id, unit.fix?.id, unit.gate?.id, unit.after?.id].filter(Boolean).join(" ");
   const { setPeek } = useGraphPeek();
+  const verdicts: VerdictRow[] = det.verdicts ?? [];
+  const refuted = verdicts.filter((x) => x.verdict === "refuted");
+  const unproven = verdicts.filter((x) => x.verdict === "unproven");
+  const lead = refuted[0] ?? unproven[0];
+  const caught = lead
+    ? `${lead.criterion ?? "a criterion"}: ${lead.observed ?? "no observation recorded"}${
+        refuted.length + unproven.length > 1
+          ? ` (+${refuted.length + unproven.length - 1} more)`
+          : ""
+      }`
+    : (det.findingSummary ?? v.summary);
+  const afterAttempt = unit.after?.attempt?.replace(/^a/, "");
 
   return (
     <article className="cyc" data-v="catch" data-stages={stageIds} data-live={live ? "1" : "0"}>
       <div className="cyc-hd">
         <span className="cyc-n">verify catch</span>
-        <WarnBadge text="after judge pass" />
+        {judgeVerdict ? (
+          <WarnBadge text={`after judge ${judgeVerdict}`} />
+        ) : (
+          <GapBadge text="judge not recorded" />
+        )}
         <span className="clk">{v.at ? fmtClock(v.at) : "no time"}</span>
         <Link className="zoom" href={`/runs/${runId}?stage=${v.id}`}>
           focus
         </Link>
       </div>
       <div className="cyc-sc">
-        <d className="wide">
-          <span className="lbl">why it matters</span>
-          <v className="prose">
-            the judge had deferred this item as a human ruling; driving the real gate turned it into
-            a hard stop
-          </v>
+        <d>
+          <span className="lbl">refuted</span>
+          <v className="num">{det.verdicts ? refuted.length : <NotRecorded />}</v>
+        </d>
+        <d>
+          <span className="lbl">unproven</span>
+          <v className="num">{det.verdicts ? unproven.length : <NotRecorded />}</v>
+        </d>
+        <d>
+          <span className="lbl">criteria</span>
+          <v className="num">{det.verdicts ? verdicts.length : <NotRecorded />}</v>
         </d>
       </div>
       <div className="cyc-body">
@@ -307,7 +356,7 @@ function CatchCard({
               <StatusBadge status="fail" text="verify fail" />
               {det.evidenceGap && <GapBadge text="artifact missing" />}
             </div>
-            <Expandable text={det.findingSummary ?? v.summary} limit={165} />
+            <Expandable text={caught} limit={165} />
           </div>
           <div className="gut">
             <span className="arw" aria-hidden="true">
@@ -317,14 +366,19 @@ function CatchCard({
           <div>
             {resolutions[0] ? (
               <RsCard res={resolutions[0]} n={1} peekStageId={unit.fix?.id} />
-            ) : null}
+            ) : (
+              <GapBadge text="fix not recorded" />
+            )}
           </div>
         </div>
         {unit.after && (
           <div className="rat">
             <span className="lbl">re-verify</span>
             <div style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 3 }}>
-              <StatusBadge status="pass" text="verify attempt 2" />
+              <StatusBadge
+                status="pass"
+                text={afterAttempt ? `verify attempt ${afterAttempt}` : "verify passed"}
+              />
               {unit.after.detail?.evidenceGap && <GapBadge text="inferred from next stage" />}
             </div>
             <Expandable text={unit.after.detail?.note ?? unit.after.summary} limit={999} />
@@ -332,9 +386,9 @@ function CatchCard({
         )}
       </div>
       <div className="cyc-foot">
-        {unit.gate && <StatusBadge status="pass" text={`gate ${gateCommand}`} />}
+        {unit.gate && <GateBadge gate={unit.gate} command={gateCommand} />}
         <span className="lbl">then</span>
-        <v>pr opened</v>
+        <v>{outcomeLabel(runStatus)}</v>
       </div>
     </article>
   );
@@ -352,6 +406,9 @@ function EvidenceCard({
   const v = unit.verify;
   const det = v.detail ?? {};
   const sv: { criterion?: string; observed?: string }[] = det.sample_verdicts ?? [];
+  const hasVerdicts = det.verdicts != null;
+  const evidence = evidenceLabel(det.evidence_dir);
+  const notes = typeof det.notes === "string" ? det.notes.trim() : "";
   return (
     <article className="cyc" data-v="evid" data-stages={v.id} data-live={live ? "1" : "0"}>
       <div className="cyc-hd">
@@ -365,26 +422,40 @@ function EvidenceCard({
       <div className="cyc-sc">
         <d>
           <span className="lbl">criteria proven</span>
-          <v className="num" style={{ color: "var(--pass)" }}>
-            {det.criteria_proven ?? 0} / {det.criteria_total ?? 0}
-          </v>
+          {hasVerdicts ? (
+            <v className="num" style={{ color: "var(--pass)" }}>
+              {det.criteria_proven ?? 0} / {det.criteria_total ?? 0}
+            </v>
+          ) : (
+            <v>
+              <NotRecorded />
+            </v>
+          )}
         </d>
         <d>
           <span className="lbl">doctor</span>
-          <v>{det.doctor_ok ? "ok" : "n/a"}</v>
+          <v>
+            {det.doctor_ok === true ? (
+              "ok"
+            ) : det.doctor_ok === false ? (
+              <span style={{ color: "var(--fail)" }}>failed</span>
+            ) : (
+              <NotRecorded />
+            )}
+          </v>
         </d>
         <d>
-          <span className="lbl">method</span>
-          <v style={{ fontSize: 11 }}>real instance + psql</v>
+          <span className="lbl">evidence dir</span>
+          <v style={{ fontSize: 11 }} title={det.evidence_dir ?? undefined}>
+            {evidence ?? <NotRecorded />}
+          </v>
         </d>
       </div>
       <div className="cyc-body">
         <div className="sec">
           <h4>
             sampled verdicts{" "}
-            <b>
-              {sv.length} of {det.criteria_total ?? 0}
-            </b>
+            <b>{hasVerdicts ? `${sv.length} of ${det.criteria_total ?? 0}` : <NotRecorded />}</b>
           </h4>
           <ul className="crit">
             {sv.map((s) => (
@@ -397,11 +468,17 @@ function EvidenceCard({
         </div>
         <div className="rat">
           <span className="lbl">method note</span>
-          <Expandable text={det.notes} limit={200} />
+          {notes ? <Expandable text={notes} limit={200} /> : <GapBadge text="not recorded" />}
         </div>
       </div>
       <div className="cyc-foot">
-        <StatusBadge status="pass" text="teardown clean" />
+        {det.passed === true ? (
+          <StatusBadge status="pass" text="verify passed" />
+        ) : det.passed === false ? (
+          <StatusBadge status="fail" text="verify failed" />
+        ) : (
+          <GapBadge text="verify result not recorded" />
+        )}
       </div>
     </article>
   );
@@ -427,12 +504,22 @@ export function Ledger({
         <h2>Judge → fix → re-review ledger</h2>
         <div className="rd">
           <span className="lbl">
-            {d.judges.length} judge cycles
-            {d.verifyFail ? " + 1 verify catch" : " + verify evidence"}
+            {d.judges.length} judge cycle{d.judges.length === 1 ? "" : "s"}
+            {units.some((u) => u.kind === "catch")
+              ? " + 1 verify catch"
+              : units.some((u) => u.kind === "evidence")
+                ? " + verify evidence"
+                : ""}
           </span>
         </div>
       </div>
       <div className="ledger-strip">
+        {units.length === 0 && (
+          <div className="fmix-gap">
+            <GapBadge text="nothing to show" />
+            <p>This run recorded no judge cycle and no verify stage, so there is no ledger.</p>
+          </div>
+        )}
         {units.map((u) => {
           const stageIds =
             u.kind === "cycle"
@@ -461,6 +548,12 @@ export function Ledger({
                 runId={runId}
                 live={isLive}
                 gateCommand={d.run.gateCommand}
+                runStatus={d.run.status}
+                judgeVerdict={
+                  d.finalJudge?.status === "pass" || d.finalJudge?.status === "fail"
+                    ? d.finalJudge.status
+                    : null
+                }
               />
             );
           }

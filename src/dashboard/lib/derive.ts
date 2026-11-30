@@ -70,11 +70,19 @@ export function parseRunIdToIso(runId: string): string | null {
   return `${y}-${mo}-${d}T${h}:${mi}:${s}Z`;
 }
 
+/** What `deriveRepoIdentity` returns when nothing on disk names the repo: a run
+ * still in flight has no manifest yet, and the pipeline writes the repo path
+ * nowhere else. It is its own group, never merged into a real repo by guess. */
+export const UNRECORDED_REPO = "not-recorded";
+
 /** Repo identity per the design doc: `manifest.repo` is the pipeline's cwd when
  * it ran, which a future worktree-per-task dispatcher would turn into a
  * per-run temp path for the same logical repo. So identity is derived: the
  * PR URL's `org/repo` when a PR exists (most canonical), else the trailing
- * path segment of `manifest.repo` (works for runs that never reached a PR). */
+ * path segment of `manifest.repo` (works for runs that never reached a PR),
+ * else `UNRECORDED_REPO`. A run with no PR URL yields a bare name, which
+ * `canonicalizeRepos` later joins to the `org/repo` the same repo's PR runs
+ * recorded. */
 export function deriveRepoIdentity(manifest: Manifest, prUrl: string | undefined): string {
   if (prUrl) {
     const m = /^https?:\/\/[^/]+\/([^/]+\/[^/]+)\/pulls?\/\d+/.exec(prUrl);
@@ -82,7 +90,40 @@ export function deriveRepoIdentity(manifest: Manifest, prUrl: string | undefined
       return m[1]!;
     }
   }
-  return path.basename(manifest.repo ?? "unknown-repo");
+  const dir = manifest.repo?.replace(/[/\\]+$/, "");
+  const base = dir ? path.basename(dir) : "";
+  return base || UNRECORDED_REPO;
+}
+
+const repoName = (repo: string) => repo.slice(repo.lastIndexOf("/") + 1).toLowerCase();
+
+/** Makes one repo one identity across a set of runs. A run with a PR URL knows
+ * its `org/repo`; a run without one (no PR yet, pr_failed, a blocked run) only
+ * knows the directory name. When exactly one `org/repo` in the set ends in that
+ * name, the bare-name run is the same repo and takes it. Two orgs sharing a
+ * repo name leave a bare name ambiguous, so it stays as it is rather than
+ * guess. Returns new objects; the cached `DerivedRun`s are never mutated. */
+export function canonicalizeRepos(derived: DerivedRun[]): DerivedRun[] {
+  const orgsByName = new Map<string, Set<string>>();
+  for (const d of derived) {
+    const repo = d.run.repo;
+    if (repo.includes("/")) {
+      const names = orgsByName.get(repoName(repo)) ?? new Set<string>();
+      names.add(repo);
+      orgsByName.set(repoName(repo), names);
+    }
+  }
+  return derived.map((d) => {
+    const repo = d.run.repo;
+    if (repo.includes("/") || repo === UNRECORDED_REPO) {
+      return d;
+    }
+    const candidates = orgsByName.get(repoName(repo));
+    if (candidates?.size !== 1) {
+      return d;
+    }
+    return { ...d, run: { ...d.run, repo: [...candidates][0]! } };
+  });
 }
 
 function buildArchiveNote(archive: Archive, totalStages: number): string {
@@ -141,7 +182,7 @@ export interface DerivedRun {
   gapStages: Stage[];
   verifyFail: Stage | undefined;
   finalJudge: Stage | undefined;
-  cycleVerdicts: { cycle: number; pass: boolean }[];
+  cycleVerdicts: { cycle: number | string; pass: boolean }[];
 }
 
 export function derive(run: Run): DerivedRun {
@@ -182,6 +223,27 @@ export function derive(run: Run): DerivedRun {
   };
 }
 
+export interface ScoredPair {
+  /** The oldest scored run in scope. */
+  a: DerivedRun;
+  /** The newest scored run in scope. */
+  b: DerivedRun;
+}
+
+/** The two runs a score comparison is drawn between: the oldest and newest
+ * runs that actually have scores. A run in flight, or one that stopped before
+ * its judge, has none, and must not stand in as the "newest" and blank the
+ * whole comparison. Null when fewer than two runs in scope have scores. */
+export function pickScoredPair(runs: DerivedRun[]): ScoredPair | null {
+  const scored = runs
+    .filter((d) => d.run.scores != null)
+    .toSorted((x, y) => (x.t1 || x.t0 || 0) - (y.t1 || y.t0 || 0));
+  if (scored.length < 2) {
+    return null;
+  }
+  return { a: scored[0]!, b: scored.at(-1)! };
+}
+
 export interface Service {
   repo: string;
   label: string;
@@ -192,6 +254,9 @@ export interface Service {
 }
 
 export function serviceLabel(repo: string): string {
+  if (repo === UNRECORDED_REPO) {
+    return "Repo not recorded";
+  }
   return repo
     .split(/[-/]/)
     .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : w))
@@ -203,7 +268,7 @@ export function serviceLabel(repo: string): string {
  * empty or single-service fleet just renders as-is. */
 export function buildServices(derived: DerivedRun[]): Service[] {
   const map = new Map<string, DerivedRun[]>();
-  for (const d of derived) {
+  for (const d of canonicalizeRepos(derived)) {
     const list = map.get(d.run.repo) ?? [];
     list.push(d);
     map.set(d.run.repo, list);
@@ -229,7 +294,7 @@ export function buildServices(derived: DerivedRun[]): Service[] {
 export type LedgerUnit =
   | {
       kind: "cycle";
-      cycle: number;
+      cycle: number | string;
       judge: Stage;
       fix?: Stage;
       gate?: Stage;
@@ -435,6 +500,24 @@ export function fmtRelative(
     return `${Math.round(abs / DAY)}d ${suffix}`;
   }
   return null;
+}
+
+/** A score to two places, or null when the run never recorded it - callers
+ * render null as "not recorded", never as 0.00. */
+export function fmtScore(v: number | null | undefined): string | null {
+  return v == null || !Number.isFinite(v) ? null : v.toFixed(2);
+}
+
+/** The last two segments of a verify evidence directory (`<run id>/verify`),
+ * for a cell too narrow for the full path. Null when none was recorded. */
+export function evidenceLabel(dir: string | null | undefined): string | null {
+  const parts = (dir ?? "").split("/").filter(Boolean);
+  return parts.length ? parts.slice(-2).join("/") : null;
+}
+
+/** How a run ended, in the pipeline's own words (`manifest.status`). */
+export function outcomeLabel(status: string): string {
+  return status === "in_progress" ? "run in progress" : status.replaceAll("_", " ");
 }
 
 export function durStr(ms: number | null | undefined): string | null {

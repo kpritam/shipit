@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PHASES, TAG_COLOR, TYPE_NAME, TYPE_TAG } from "@/lib/constants";
 import { fmtClock, shortDur } from "@/lib/derive";
 import type { DerivedRun } from "@/lib/derive";
+import { reviewLensKey } from "@/lib/schema";
 import type { Stage } from "@/lib/schema";
 import { GapBadge, LensChip, SevBadge, StatusBadge } from "@/components/badges";
 import { Expandable } from "@/components/expandable";
@@ -140,7 +141,13 @@ function DeviationsSection({ deviations }: { deviations?: string[] }) {
 function ResolutionsSection({
   resolutions,
 }: {
-  resolutions?: { item?: string; action?: string; detail?: string; evidence?: string }[];
+  resolutions?: {
+    item?: string;
+    id?: string;
+    action?: string;
+    detail?: string;
+    evidence?: string;
+  }[];
 }) {
   if (!resolutions || resolutions.length === 0) {
     return null;
@@ -148,7 +155,7 @@ function ResolutionsSection({
   return (
     <Sec title="resolutions" count={resolutions.length}>
       {resolutions.map((r, i) => (
-        <RsCard key={r.item ?? JSON.stringify(r)} res={r} n={i + 1} />
+        <RsCard key={r.item ?? r.id ?? JSON.stringify(r)} res={r} n={i + 1} />
       ))}
     </Sec>
   );
@@ -262,7 +269,9 @@ function SetupBody({ t }: { t: StageDetail }) {
         pairs={[
           [
             "baseline",
-            t.baseline_passed ? (
+            t.baseline_passed == null ? (
+              <GapBadge key="baseline" text="not recorded" />
+            ) : t.baseline_passed ? (
               <StatusBadge key="baseline" status="pass" text="green" />
             ) : (
               <StatusBadge key="baseline" status="fail" text="red" />
@@ -281,6 +290,116 @@ function SetupBody({ t }: { t: StageDetail }) {
           <Expandable text={t.repo_notes} limit={260} />
         </div>
       </Sec>
+    </>
+  );
+}
+
+/** /shipit-followup's collect stage: what the PR looked like when the run began. */
+function CollectBody({ t }: { t: StageDetail }) {
+  const comments: {
+    id?: string;
+    author?: string;
+    body?: string;
+    file?: string;
+    resolved?: boolean;
+  }[] = t.comments ?? [];
+  return (
+    <>
+      <KvBlock
+        pairs={[
+          ["branch", t.on_branch ? <code key="b">{t.on_branch}</code> : null],
+          ["base", t.base_branch ? <code key="ba">{t.base_branch}</code> : null],
+          ["pr state", t.pr_state],
+          [
+            "working tree",
+            t.tree_clean == null ? null : t.tree_clean ? (
+              <StatusBadge key="tree" status="pass" text="clean" />
+            ) : (
+              <StatusBadge key="tree" status="fail" text="dirty" />
+            ),
+          ],
+          ["blocked", t.blocked_reason],
+        ]}
+      />
+      {t.comments && (
+        <Sec title="comments on the pull request" count={comments.length}>
+          <ul className="defl">
+            {comments.map((c, i) => (
+              <li key={c.id ?? i}>
+                {c.author ? `${c.author}: ` : ""}
+                {c.body}
+                {c.resolved ? " (resolved)" : ""}
+              </li>
+            ))}
+          </ul>
+        </Sec>
+      )}
+    </>
+  );
+}
+
+/** /shipit-followup's triage stage: what each comment was judged to ask for. */
+function TriageBody({ t }: { t: StageDetail }) {
+  const items: { id?: string; kind?: string; ask?: string; change?: string; evidence?: string }[] =
+    t.items ?? [];
+  return (
+    <>
+      {t.summary && (
+        <Sec title="triage summary">
+          <div className="box">
+            <Expandable text={t.summary} limit={400} />
+          </div>
+        </Sec>
+      )}
+      {t.items && (
+        <Sec title="comments, by what they ask" count={items.length}>
+          <ul className="defl">
+            {items.map((i, n) => (
+              <li key={i.id ?? n}>
+                <b>{i.kind ?? "unclassified"}</b> — {i.ask}
+              </li>
+            ))}
+          </ul>
+        </Sec>
+      )}
+    </>
+  );
+}
+
+/** /shipit-followup's publish stage: the push and the replies it posted. */
+function PublishBody({ t }: { t: StageDetail }) {
+  return (
+    <>
+      <KvBlock
+        pairs={[
+          [
+            "push",
+            t.pushed == null ? null : t.pushed ? (
+              <StatusBadge key="push" status="pass" text="pushed" />
+            ) : (
+              <StatusBadge key="push" status="info" text="nothing pushed" />
+            ),
+          ],
+          ["commit", t.commit_sha ? <code key="c">{t.commit_sha}</code> : null],
+          [
+            "replies posted",
+            t.replies_posted == null ? null : (
+              <span className="num" key="r">
+                {t.replies_posted}
+              </span>
+            ),
+          ],
+        ]}
+      />
+      {t.failures?.length ? (
+        <Sec title="failures" count={t.failures.length}>
+          <ul className="defl">
+            {t.failures.map((f: string) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+        </Sec>
+      ) : null}
     </>
   );
 }
@@ -341,7 +460,7 @@ function GateBody({ t, s }: { t: StageDetail; s: Stage }) {
 }
 
 function LensFindingsSection({ derived: d, s }: { derived: DerivedRun; s: Stage }) {
-  const lenses = d.run.reviewLenses[`judge_c${s.cycle ?? 0}`];
+  const lenses = d.run.reviewLenses[reviewLensKey(s.cycle)];
   if (!lenses) {
     return null;
   }
@@ -444,7 +563,18 @@ function VerifyBody({ t }: { t: StageDetail }) {
                 proven by driving the app
               </span>,
             ],
-            ["doctor", t.doctor_ok ? <StatusBadge key="doctor" status="pass" text="ok" /> : null],
+            [
+              "doctor",
+              t.doctor_ok == null ? (
+                <GapBadge key="doctor" text="not recorded" />
+              ) : (
+                <StatusBadge
+                  key="doctor"
+                  status={t.doctor_ok ? "pass" : "fail"}
+                  text={t.doctor_ok ? "ok" : "failed"}
+                />
+              ),
+            ],
           ]}
         />
       )}
@@ -571,12 +701,15 @@ function InspectorBody({ derived: d, stage: s }: { derived: DerivedRun; stage: S
   return (
     <>
       <EvidenceGapBox t={t} />
-      {s.type === "setup" && <SetupBody t={t} />}
-      {s.type === "plan" && <PlanBody t={t} />}
+      {s.type === "setup" && !t.evidenceGap && s.id === "collect" && <CollectBody t={t} />}
+      {s.type === "setup" && s.id !== "collect" && <SetupBody t={t} />}
+      {s.type === "plan" && !t.evidenceGap && s.id === "triage" && <TriageBody t={t} />}
+      {s.type === "plan" && s.id !== "triage" && <PlanBody t={t} />}
       {s.type === "gate" && <GateBody t={t} s={s} />}
       {s.type === "judge" && <JudgeBody t={t} derived={d} s={s} />}
       {s.type === "verify" && <VerifyBody t={t} />}
-      {s.type === "pr" && <PrBody t={t} derived={d} />}
+      {s.type === "pr" && s.id === "publish" && !t.evidenceGap && <PublishBody t={t} />}
+      {s.type === "pr" && s.id !== "publish" && <PrBody t={t} derived={d} />}
       {(s.type === "implement" ||
         s.type === "fix" ||
         s.type === "deslop" ||

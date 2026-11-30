@@ -69,3 +69,9 @@ export function GapBadge({ text = "evidence gap" }: { text?: string }) {
 export function LensChip({ name }: { name: string }) {
   return <span className="lens">{name}</span>;
 }
+
+/** Inline "this value was never recorded" - for a cell or readout that would
+ * otherwise print a number. Never use a zero or a dash in its place. */
+export function NotRecorded({ text = "not recorded" }: { text?: string }) {
+  return <span className="nr">{text}</span>;
+}

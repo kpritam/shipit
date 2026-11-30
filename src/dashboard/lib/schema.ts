@@ -13,6 +13,7 @@ const str = () => z.string().optional().catch(undefined);
 const num = () => z.number().optional().catch(undefined);
 const bool = () => z.boolean().optional().catch(undefined);
 const strs = () => z.array(z.string()).optional().catch(undefined);
+const cycleValue = () => z.union([z.number(), z.string()]).optional().catch(undefined);
 
 export const SetupSchema = z
   .object({
@@ -220,6 +221,8 @@ export const JudgeSchema = z
 export const FixResolutionSchema = z
   .object({
     item: str(),
+    // watch-pr-comments.js keys a resolution by the triage item's `id`.
+    id: str(),
     action: z.enum(["fixed", "rejected", "blocked"]).optional().catch(undefined),
     detail: str(),
     evidence: str(),
@@ -262,6 +265,85 @@ export const PrSchema = z
     base: str(),
     title: str(),
     commit_sha: str(),
+  })
+  .optional()
+  .catch(undefined);
+
+/** `manifest.pr` is an object for a /shipit run (the `pr` stage's own result)
+ * and a bare PR number for a /shipit-followup run (watch-pr-comments.js writes
+ * `pr: prNumber`). The number is parsed as-is; `parseRun` bridges both. */
+export const ManifestPrSchema = z.union([z.number(), PrSchema]).optional().catch(undefined);
+
+/** The three stages only /shipit-followup (watch-pr-comments.js) writes:
+ * `01-collect.json`, `02-triage.json` and `04-publish.json`. Its address stage
+ * reuses FixSchema and its gate reuses GateSchema. */
+export const CollectSchema = z
+  .object({
+    on_branch: str(),
+    head_sha: str(),
+    base_branch: str(),
+    tree_clean: bool(),
+    pr_state: str(),
+    comments: z
+      .array(
+        z
+          .object({
+            id: str(),
+            author: str(),
+            body: str(),
+            file: str(),
+            line: num(),
+            thread: str(),
+            resolved: bool(),
+            is_review_body: bool(),
+          })
+          .catch({}),
+      )
+      .optional()
+      .catch(undefined),
+    blocked_reason: str(),
+  })
+  .optional()
+  .catch(undefined);
+
+export const TRIAGE_KINDS = [
+  "code_change",
+  "question",
+  "already_addressed",
+  "disagree",
+  "acknowledge",
+] as const;
+
+export const TriageSchema = z
+  .object({
+    items: z
+      .array(
+        z
+          .object({
+            id: str(),
+            kind: z.enum(TRIAGE_KINDS).optional().catch(undefined),
+            ask: str(),
+            file: str(),
+            line: num(),
+            change: str(),
+            reply: str(),
+            evidence: str(),
+          })
+          .catch({}),
+      )
+      .optional()
+      .catch(undefined),
+    summary: str(),
+  })
+  .optional()
+  .catch(undefined);
+
+export const PublishSchema = z
+  .object({
+    pushed: bool(),
+    commit_sha: str(),
+    replies_posted: num(),
+    failures: strs(),
   })
   .optional()
   .catch(undefined);
@@ -336,7 +418,7 @@ export const StageRecordSchema = z
     effort: str(),
     agent_type: str(),
     task_id: str(),
-    cycle: z.union([z.number(), z.string()]).optional().catch(undefined),
+    cycle: cycleValue(),
     ok: bool(),
   })
   .catch({});
@@ -369,7 +451,9 @@ export const ManifestSchema = z
     reviews: z.array(ReviewSchema).optional().catch(undefined),
     judge: JudgeSchema,
     verify: VerifySchema,
-    pr: PrSchema,
+    pr: ManifestPrSchema,
+    // Follow-up runs (watch-pr-comments.js) also record the branch they pushed to.
+    branch: str(),
     // `finish()` in task-pipeline.js also spreads a top-level `scores: judge.scores`
     // into the rollup for a pr_opened run - redundant with `judge.scores`, kept as
     // a defensive passthrough rather than assumed absent.
@@ -409,6 +493,9 @@ export type FixResolution = z.infer<typeof FixResolutionSchema>;
 export type Verify = z.infer<typeof VerifySchema>;
 export type VerifyVerdict = z.infer<typeof VerifyVerdictSchema>;
 export type Pr = z.infer<typeof PrSchema>;
+export type Collect = z.infer<typeof CollectSchema>;
+export type Triage = z.infer<typeof TriageSchema>;
+export type Publish = z.infer<typeof PublishSchema>;
 export type Archive = z.infer<typeof ArchiveSchema>;
 export type StageRecord = z.infer<typeof StageRecordSchema>;
 
@@ -452,7 +539,10 @@ export const NodeFactSchema = z
     workflowPhase: str(),
     groupId: str(),
     parentIds: strs(),
-    cycle: num(),
+    // A number for the review/judge/fix cycles, a string such as "verify-a1" for
+    // the delta review a verify-catch fix triggers (`reviewLens(..., 'verify-a1')`
+    // in task-pipeline.js). Both shapes are real; neither is a degraded field.
+    cycle: cycleValue(),
     attempt: str(),
     taskId: str(),
     target: str(),
@@ -486,6 +576,13 @@ export type StageType =
 export type Phase = "kickoff" | "implement" | "cleanup" | "review-loop" | "verify" | "ship";
 export type StageStatus = "pass" | "fail" | "info" | "running";
 
+/** Key into `Run.reviewLenses` for the review lenses of one cycle. A numeric
+ * cycle is a judge cycle (`judge_c0`); a string cycle names the delta review
+ * after a verify-catch fix (`review_cverify-a1`) - there is no judge for it. */
+export function reviewLensKey(cycle: number | string | undefined): string {
+  return typeof cycle === "string" ? `review_c${cycle}` : `judge_c${cycle ?? 0}`;
+}
+
 export interface Stage {
   id: string;
   phase: Phase;
@@ -494,7 +591,9 @@ export interface Stage {
   status: StageStatus;
   at: string | null;
   attempt?: string;
-  cycle?: number;
+  /** A judge/review/fix cycle number, or a string like "verify-a1" for the delta
+   * review after a verify-catch fix. */
+  cycle?: number | string;
   target?: string;
   summary: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

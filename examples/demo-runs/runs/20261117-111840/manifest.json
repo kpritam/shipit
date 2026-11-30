@@ -4,7 +4,7 @@
   "run_id": "20261117-111840",
   "task": "Warn users two minutes before their session expires and let them stay signed in",
   "repo": "/home/dev/src/acme/web-console",
-  "base_sha": "8adfb43fca960454f2f8b7dcc4deb8e89e53d780",
+  "base_sha": "3fca960454f2f8b7dcc4deb8e89e53d780f7fb6c",
   "gate_command": "npm run check",
   "stages": [
     "setup",
@@ -44,6 +44,8 @@
     "verify-a1",
     "fix-verify-a1-a1",
     "gate-fix-verify-a1-a1",
+    "review-correctness-cverify-a1",
+    "review-criteria-cverify-a1",
     "verify-a2",
     "pr"
   ],
@@ -362,6 +364,22 @@
       "ok": true
     },
     {
+      "stage": "review-correctness-cverify-a1",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": "verify-a1"
+    },
+    {
+      "stage": "review-criteria-cverify-a1",
+      "type": "review",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "agent_type": "shipit-reviewer",
+      "cycle": "verify-a1"
+    },
+    {
       "stage": "verify-a2",
       "type": "verify",
       "model": "claude-sonnet-5-5",
@@ -385,7 +403,7 @@
     "branch": "shipit/session-expiry-warning",
     "base": "main",
     "title": "Warn before session expiry and allow staying signed in",
-    "commit_sha": "94a04214cb71e690940e4f7174dc231a83fe4ce3"
+    "commit_sha": "14cb71e690940e4f7174dc231a83fe4ce3e0368a"
   },
   "plan": {
     "summary": "Schedule a warning from the session's expiry, show a dialog with a countdown, refresh on Stay signed in, sign out at expiry.",
@@ -705,6 +723,16 @@
       "lens": "correctness",
       "findings": [],
       "coverage_notes": "Channel lifecycle now matches the provider's mount lifecycle."
+    },
+    {
+      "lens": "criteria",
+      "findings": [],
+      "coverage_notes": "Mapped each acceptance criterion and must-not-change invariant to the code that satisfies it, quoting the line."
+    },
+    {
+      "lens": "correctness",
+      "findings": [],
+      "coverage_notes": "Walked null, empty, duplicate and concurrent inputs through every changed function and every caller of a changed signature."
     }
   ],
   "judge": {

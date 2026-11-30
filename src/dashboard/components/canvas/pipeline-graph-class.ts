@@ -152,7 +152,13 @@ export function shortOf(s: Stage): string {
       return "cycle " + s.cycle;
     }
     case "fix": {
-      return s.phase === "verify" ? "vrf catch" : "cycle " + s.cycle;
+      if (s.phase === "verify") {
+        return "vrf catch";
+      }
+      // /shipit-followup's address stage has an attempt, not a review cycle.
+      return s.cycle == null && s.attempt
+        ? "attempt " + s.attempt.replace(/^a/, "")
+        : "cycle " + (s.cycle ?? 0);
     }
     case "verify": {
       // `s.attempt` (e.g. "a1") is a declared field, not decoded from `s.id` -
@@ -346,6 +352,8 @@ export class PipelineGraph {
   H = 0;
   nodeW = 0;
   nodeH = 0;
+  /** Crowded layout: single-line nodes, no second (micro) line. */
+  compact = false;
   padT = 0;
   padB = 0;
   padL = 0;
@@ -523,10 +531,30 @@ export class PipelineGraph {
     // or "cycle 0" to unreadable 4-character fragments at common desktop
     // widths where 6 phase columns share the graph panel with the fixed-width
     // score and timeline rails either side of it.
-    const nodeW = clamp(colW - 42, 108, 176),
-      nodeH = 46;
+    const nodeW = clamp(colW - 42, 108, 176);
+    /* A crowded column (the review loop stacks a lens row, a judge and its
+     * fix attempts for every cycle) can need more rows than the panel is tall.
+     * At the full 46px node height with its 18px gap that overflowed the panel
+     * and, because each column is centered, clipped its TOP rows off the
+     * canvas. So the node height is chosen from the busiest column: full size
+     * when every column fits, otherwise a compact single-line node (see
+     * draw()) sized so the busiest column fits, never below 22px. */
+    const availH = H - padT - padB;
+    const rowCount = (pid: string) =>
+      new Set(d.mains.filter((s) => s.phase === pid).map((s) => s.groupId ?? s.id)).size +
+      d.run.pending.filter((p) => p.phase === pid).length;
+    const maxRows = Math.max(1, ...PHASES.map((ph) => rowCount(ph.id)));
+    const FULL_H = 46,
+      FULL_GAP = 18,
+      COMPACT_GAP = 12;
+    const fitsFull = maxRows * FULL_H + (maxRows - 1) * FULL_GAP <= availH;
+    const nodeH = fitsFull
+      ? FULL_H
+      : clamp(Math.floor((availH - (maxRows - 1) * COMPACT_GAP) / maxRows), 22, 40);
+    const minGap = fitsFull ? FULL_GAP : COMPACT_GAP;
     this.nodeW = nodeW;
     this.nodeH = nodeH;
+    this.compact = !fitsFull;
     this.padT = padT;
     this.padB = padB;
     this.colW = colW;
@@ -572,9 +600,10 @@ export class PipelineGraph {
       const rows = [...groups.values()];
 
       const n = rows.length + pendingHere.length;
-      const gapY = n > 1 ? clamp((avail - n * nodeH) / (n - 1), 18, 104) : 0;
+      const gapY = n > 1 ? clamp((avail - n * nodeH) / (n - 1), minGap, 104) : 0;
       const total = n * nodeH + (n - 1) * gapY;
-      let y = padT + (avail - total) / 2 + nodeH / 2;
+      // Never start above the top pad, even if the column still overflows.
+      let y = padT + Math.max(0, (avail - total) / 2) + nodeH / 2;
 
       rows.forEach((row) => {
         const k = row.length;
@@ -1120,31 +1149,35 @@ export class PipelineGraph {
         // type chip
         const tag = TYPE_TAG[n.type] || "•";
         ctx.fillStyle = rgba(sc, 0.2 * a);
-        ctx.fillRect(n.lx + 6, n.ty + 7, 21, 12);
+        const row1 = this.compact ? n.y : n.ty + 14;
+        ctx.fillRect(n.lx + 6, row1 - 7, 21, 12);
         ctx.font = "700 8px ui-monospace, Menlo, monospace";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = rgba(sc, a);
-        ctx.fillText(tag, n.lx + 16.5, n.ty + 13.5);
+        ctx.fillText(tag, n.lx + 16.5, row1 - 0.5);
         // status glyph
         const statusGlyph: Record<string, string> = { pass: "✓", fail: "✕", running: "…" };
         ctx.textAlign = "right";
         ctx.font = "700 9px ui-monospace, Menlo, monospace";
         ctx.fillStyle = rgba(sc, a);
-        ctx.fillText(statusGlyph[n.status] || "•", n.rx - 7, n.ty + 13.5);
+        ctx.fillText(statusGlyph[n.status] || "•", n.rx - 7, row1 - 0.5);
         // labels
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
         ctx.font = "600 10.5px ui-monospace, Menlo, monospace";
         ctx.fillStyle = rgba(C.ink, a);
-        ctx.fillText(fit(ctx, n.short, n.w - 44), n.lx + 30, n.ty + 14);
-        ctx.font = "9px ui-monospace, Menlo, monospace";
-        ctx.fillStyle = rgba(n.gap ? C.gap : C.ink3, a);
-        ctx.fillText(fit(ctx, n.micro, n.w - (n.gap ? 34 : 16)), n.lx + 8, n.by - 12);
+        ctx.fillText(fit(ctx, n.short, n.w - 44), n.lx + 30, row1);
+        if (!this.compact) {
+          ctx.font = "9px ui-monospace, Menlo, monospace";
+          ctx.fillStyle = rgba(n.gap ? C.gap : C.ink3, a);
+          ctx.fillText(fit(ctx, n.micro, n.w - (n.gap ? 34 : 16)), n.lx + 8, n.by - 12);
+        }
         if (n.gap) {
+          ctx.font = "9px ui-monospace, Menlo, monospace";
           ctx.fillStyle = rgba(C.gap, a);
           ctx.textAlign = "right";
-          ctx.fillText("▨", n.rx - 8, n.by - 12);
+          ctx.fillText("▨", this.compact ? n.rx - 20 : n.rx - 8, this.compact ? n.y : n.by - 12);
         }
       }
       // "these ran together" cue for a small-multiples row: a thin shared
@@ -1207,10 +1240,12 @@ export class PipelineGraph {
       ctx.textBaseline = "middle";
       ctx.font = "600 10.5px ui-monospace, Menlo, monospace";
       ctx.fillStyle = rgba(C.ink3, 0.6);
-      ctx.fillText(fit(ctx, g.label, g.w - 20), g.lx + 10, g.ty + 14);
-      ctx.font = "9px ui-monospace, Menlo, monospace";
-      ctx.fillStyle = rgba(C.ink3, 0.45);
-      ctx.fillText("not started yet", g.lx + 10, g.by - 12);
+      ctx.fillText(fit(ctx, g.label, g.w - 20), g.lx + 10, this.compact ? g.y : g.ty + 14);
+      if (!this.compact) {
+        ctx.font = "9px ui-monospace, Menlo, monospace";
+        ctx.fillStyle = rgba(C.ink3, 0.45);
+        ctx.fillText("not started yet", g.lx + 10, g.by - 12);
+      }
       ctx.restore();
     });
 

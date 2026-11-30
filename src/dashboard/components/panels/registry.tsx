@@ -56,14 +56,21 @@ function MiniMeters({ scores }: { scores: RegistryRunSummary["scores"] }) {
   return (
     <>
       {SCORE_KEYS.map((sk, i) => {
-        const v = scores[sk.k] ?? 0;
+        const v = scores[sk.k];
         return (
           <div className="mtr" key={sk.k}>
             <span className="lbl">{sk.abbr}</span>
             <span className="bar">
-              <span style={{ width: `${(v * 100).toFixed(1)}%`, background: `var(--s${i + 1})` }} />
+              <span
+                style={{
+                  width: `${((v ?? 0) * 100).toFixed(1)}%`,
+                  background: `var(--s${i + 1})`,
+                }}
+              />
             </span>
-            <span className="v num">{v.toFixed(2)}</span>
+            <span className="v num" title={v == null ? "not recorded" : undefined}>
+              {v == null ? "—" : v.toFixed(2)}
+            </span>
           </div>
         );
       })}

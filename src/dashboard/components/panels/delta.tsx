@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { pickScoredPair } from "@/lib/derive";
 import type { DerivedRun } from "@/lib/derive";
 import { SCORE_KEYS } from "@/lib/constants";
 
@@ -39,16 +40,19 @@ function CmpRows({ a, b }: { a: DerivedRun; b: DerivedRun }) {
   const cb = b.run.counts;
   const aLbl = `#${a.run.prNumber ?? "—"}`;
   const bLbl = `#${b.run.prNumber ?? "—"}`;
+  // A manifest with no `counts` object is "not recorded", not a run with zero findings.
+  const count = (d: DerivedRun, v: number | undefined): ReactNode =>
+    d.run.hasCounts ? (v ?? 0) : "not recorded";
+  const proven = (d: DerivedRun): ReactNode =>
+    d.run.hasCounts
+      ? `${d.run.counts.criteria_proven ?? 0}/${d.run.counts.criteria_total ?? 0}`
+      : "not recorded";
   const rows: [string, ReactNode, ReactNode][] = [
     ["stages run", a.stages.length, b.stages.length],
     ["judge cycles", a.judges.length, b.judges.length],
-    ["findings", ca.findings_total ?? 0, cb.findings_total ?? 0],
-    ["deferred for a human", ca.deferred ?? 0, cb.deferred ?? 0],
-    [
-      "criteria proven",
-      `${ca.criteria_proven ?? 0}/${ca.criteria_total ?? 0}`,
-      `${cb.criteria_proven ?? 0}/${cb.criteria_total ?? 0}`,
-    ],
+    ["findings", count(a, ca.findings_total), count(b, cb.findings_total)],
+    ["deferred for a human", count(a, ca.deferred), count(b, cb.deferred)],
+    ["criteria proven", proven(a), proven(b)],
     ["stage artifacts missing", a.gapStages.length, b.gapStages.length],
   ];
   return (
@@ -74,11 +78,10 @@ export function Delta({ runs }: { runs: DerivedRun[] }) {
     return null;
   }
 
-  const sorted = [...runs].toSorted((x, y) => (x.t1 || x.t0 || 0) - (y.t1 || y.t0 || 0));
-  const a = sorted[0]!;
-  const b = sorted.at(-1)!;
+  const pair = pickScoredPair(runs);
 
-  if (!a.run.scores || !b.run.scores) {
+  if (!pair) {
+    const scoredCount = runs.filter((d) => d.run.scores != null).length;
     return (
       <section className="pnl a-delta">
         <div className="pnl-hd">
@@ -89,15 +92,18 @@ export function Delta({ runs }: { runs: DerivedRun[] }) {
         </div>
         <div className="pnl-bd">
           <p className="pnl-note">
-            Not enough scored runs in this scope yet to compare final scores.
+            {`Not enough scored runs in this scope yet to compare final scores: ${scoredCount} of ${runs.length} run${
+              runs.length === 1 ? "" : "s"
+            } recorded scores, and a comparison needs two.`}
           </p>
         </div>
       </section>
     );
   }
 
-  const aScores = a.run.scores;
-  const bScores = b.run.scores;
+  const { a, b } = pair;
+  const aScores = a.run.scores!;
+  const bScores = b.run.scores!;
   const aLbl = `PR #${a.run.prNumber ?? "—"}`;
   const bLbl = `PR #${b.run.prNumber ?? "—"}`;
 

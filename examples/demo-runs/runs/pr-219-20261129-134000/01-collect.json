@@ -1,0 +1,27 @@
+{
+  "on_branch": "shipit/webhook-retry-backoff",
+  "head_sha": "5d2f7a90c3e148b6a7d05f19e2c84b3a6f01d9e7",
+  "base_branch": "main",
+  "tree_clean": true,
+  "pr_state": "OPEN",
+  "comments": [
+    {
+      "id": "c1",
+      "author": "reviewer-1",
+      "body": "Cap the backoff at 5 minutes.",
+      "file": "internal/webhooks/retry.go",
+      "line": 31,
+      "thread": "t1",
+      "resolved": true,
+      "is_review_body": false
+    },
+    {
+      "id": "c2",
+      "author": "reviewer-2",
+      "body": "LGTM once CI is green.",
+      "thread": "t2",
+      "resolved": true,
+      "is_review_body": true
+    }
+  ]
+}

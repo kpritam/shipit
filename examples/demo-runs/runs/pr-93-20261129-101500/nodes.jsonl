@@ -1,0 +1,10 @@
+{"id":"collect","event":"started","at":"2026-11-29T10:15:03Z"}
+{"id":"collect","artifactPath":"01-collect.json","workflowPhase":"Collect","type":"setup","model":"claude-haiku-5-5","effort":"low","parentIds":[]}
+{"id":"triage","event":"started","at":"2026-11-29T10:16:01Z"}
+{"id":"triage","artifactPath":"02-triage.json","workflowPhase":"Triage","type":"plan","model":"claude-opus-5-5","effort":"high","parentIds":["collect"]}
+{"id":"address-a1","event":"started","at":"2026-11-29T10:19:53Z"}
+{"id":"address-a1","artifactPath":"03-address.a1.json","workflowPhase":"Address","type":"fix","model":"claude-sonnet-5-5","effort":"xhigh","agentType":"shipit-fixer","parentIds":["triage"]}
+{"id":"gate-a1","event":"started","at":"2026-11-29T10:23:05Z"}
+{"id":"gate-a1","artifactPath":"gates/a1.json","workflowPhase":"Address","type":"gate","model":"claude-haiku-5-5","effort":"low","agentType":"shipit-gate","parentIds":["address-a1"]}
+{"id":"publish","event":"started","at":"2026-11-29T10:24:59Z"}
+{"id":"publish","artifactPath":"04-publish.json","workflowPhase":"Publish","type":"pr","model":"claude-haiku-5-5","effort":"low","agentType":"shipit-pr","parentIds":["gate-a1"]}

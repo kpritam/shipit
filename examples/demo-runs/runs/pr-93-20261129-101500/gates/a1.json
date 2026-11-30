@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "command": "npm run check",
+  "failures": [],
+  "log_path": "/home/dev/.shipit/runs/pr-93-20261129-101500/gates/a1.log"
+}

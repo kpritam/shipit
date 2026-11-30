@@ -11,6 +11,8 @@ import {
   fmtTokens,
   isFollowupRun,
   narrowLabel,
+  runLabel,
+  gateList,
   outcomeLabel,
   parseRunIdToIso,
   pickScoredPair,
@@ -233,8 +235,21 @@ describe("narrowLabel", () => {
     expect(narrowLabel("tests", 5)).toBe("tests");
     expect(narrowLabel("correctness", 4)).toBe("corr");
   });
+});
 
-  it("drops the pending-stage wrapping so the lens name survives the cut", () => {
-    expect(narrowLabel("review criteria c0", 4)).toBe("crit");
+describe("runLabel", () => {
+  it("uses the PR number when there is one", () => {
+    expect(runLabel({ id: "20261128-154210", prNumber: 349 })).toBe("PR #349");
+  });
+
+  it("tells runs without a PR apart by when they started", () => {
+    expect(runLabel({ id: "20261128-154210", prNumber: null })).toBe("11-28 15:42");
+    expect(runLabel({ id: "hand-made", prNumber: null })).toBe("hand-made");
+  });
+});
+
+describe("gateList", () => {
+  it("lists each recorded gate command once and skips unrecorded ones", () => {
+    expect(gateList(["make check", "", "npm test", "make check"])).toBe("make check / npm test");
   });
 });

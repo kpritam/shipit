@@ -580,7 +580,22 @@ export function isFollowupRun(run: { stages: { id: string }[] }): boolean {
 /** A node label for a slot too narrow for the full one: a plain cut, because an
  * ellipsis would take one of the few characters that fit. */
 export function narrowLabel(label: string, maxChars: number): string {
-  return label.replace(/^review (.+) c\d+$/, "$1").slice(0, Math.max(1, maxChars));
+  return label.slice(0, Math.max(1, maxChars));
+}
+
+/** How a run is named where runs are compared. A run with no PR is named by its
+ * start date and time, so that two of them can be told apart. */
+export function runLabel(run: { id: string; prNumber: number | null }): string {
+  if (run.prNumber != null) {
+    return `PR #${run.prNumber}`;
+  }
+  const m = /^\d{4}(\d{2})(\d{2})-(\d{2})(\d{2})\d{2}$/.exec(run.id);
+  return m ? `${m[1]}-${m[2]} ${m[3]}:${m[4]}` : run.id;
+}
+
+/** The distinct gate commands across runs. A run still in flight has none. */
+export function gateList(commands: string[]): string {
+  return [...new Set(commands.filter(Boolean))].join(" / ");
 }
 
 export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));

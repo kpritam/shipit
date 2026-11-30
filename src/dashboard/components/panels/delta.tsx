@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { pickScoredPair } from "@/lib/derive";
+import { pickScoredPair, runLabel } from "@/lib/derive";
 import type { DerivedRun } from "@/lib/derive";
 import { SCORE_KEYS } from "@/lib/constants";
 
@@ -15,7 +15,7 @@ function px(v: number): number {
 
 function recoveryNote(d: DerivedRun): string {
   const js = d.judges;
-  const lbl = `PR #${d.run.prNumber ?? "—"}`;
+  const lbl = runLabel(d.run);
   if (js.length < 2) {
     return "";
   }
@@ -38,8 +38,8 @@ function recoveryNote(d: DerivedRun): string {
 function CmpRows({ a, b }: { a: DerivedRun; b: DerivedRun }) {
   const ca = a.run.counts;
   const cb = b.run.counts;
-  const aLbl = `#${a.run.prNumber ?? "—"}`;
-  const bLbl = `#${b.run.prNumber ?? "—"}`;
+  const aLbl = runLabel(a.run).replace(/^PR /, "");
+  const bLbl = runLabel(b.run).replace(/^PR /, "");
   // A manifest with no `counts` object is "not recorded", not a run with zero findings.
   const count = (d: DerivedRun, v: number | undefined): ReactNode =>
     d.run.hasCounts ? (v ?? 0) : "not recorded";
@@ -104,8 +104,8 @@ export function Delta({ runs }: { runs: DerivedRun[] }) {
   const { a, b } = pair;
   const aScores = a.run.scores!;
   const bScores = b.run.scores!;
-  const aLbl = `PR #${a.run.prNumber ?? "—"}`;
-  const bLbl = `PR #${b.run.prNumber ?? "—"}`;
+  const aLbl = runLabel(a.run);
+  const bLbl = runLabel(b.run);
 
   const winsB = SCORE_KEYS.filter((sk) => (bScores[sk.k] ?? 0) > (aScores[sk.k] ?? 0)).length;
   const winsA = SCORE_KEYS.filter((sk) => (aScores[sk.k] ?? 0) > (bScores[sk.k] ?? 0)).length;

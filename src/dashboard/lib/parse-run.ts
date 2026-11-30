@@ -840,6 +840,7 @@ async function buildFromDeclaredNodes(
       phase: phaseForType(type),
       type,
       label: humanizeTarget(id),
+      ...runningFields(id),
       status: "running",
       at: startedAt ?? null,
       summary: "Running now.",
@@ -848,6 +849,39 @@ async function buildFromDeclaredNodes(
   }
 
   return { stages, reviewLenses };
+}
+
+/** What a still-running stage's id alone says about it, labelled the way the
+ * finished stage will be. Ids not matched here keep their humanized form. */
+function runningFields(id: string): Partial<Stage> {
+  const review = /^review-(.+)-c(\d+)$/.exec(id);
+  if (review) {
+    return { label: `Review — ${review[1]}`, cycle: Number(review[2]) };
+  }
+  const locate = /^locate-(.+)$/.exec(id);
+  if (locate) {
+    return { label: `Locate — ${locate[1]}` };
+  }
+  const c = classify(id);
+  switch (c?.type) {
+    case "implement": {
+      return { label: `Implement — ${c.taskId}`, attempt: c.attempt };
+    }
+    case "judge": {
+      return { label: `Judge — cycle ${c.cycle}`, cycle: c.cycle };
+    }
+    case "fix": {
+      return c.kind === "verify"
+        ? { label: "Fix — verify catch", phase: "verify", attempt: c.attempt }
+        : { label: `Fix — cycle ${c.cycle}`, cycle: c.cycle, attempt: c.attempt };
+    }
+    case "verify": {
+      return { label: `Verify — attempt ${c.attempt.replace("a", "")}`, attempt: c.attempt };
+    }
+    default: {
+      return {};
+    }
+  }
 }
 
 /** Only reached for a `started`-only id (no fact line yet) - the prefix is

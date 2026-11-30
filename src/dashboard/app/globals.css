@@ -1038,7 +1038,7 @@ html[data-motion="off"] .toggle i {
 }
 .dumb-row {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) 86px;
+  grid-template-columns: 84px minmax(0, 1fr) 150px;
   align-items: center;
   gap: 9px;
   padding: 7px 0;
@@ -1144,8 +1144,9 @@ html[data-motion="off"] .toggle i {
 .cmp {
   margin-top: 11px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 46px 46px;
-  gap: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(46px, max-content) minmax(46px, max-content);
+  row-gap: 0;
+  column-gap: 10px;
 }
 .cmp-row {
   display: grid;
@@ -1321,7 +1322,7 @@ html[data-motion="off"] .toggle i {
    the six reserved hues or a phase step */
 .tok-row {
   display: grid;
-  grid-template-columns: 70px minmax(0, 1fr) 48px;
+  grid-template-columns: 84px minmax(0, 1fr) 48px;
   gap: 8px;
   align-items: center;
   margin-top: 6px;

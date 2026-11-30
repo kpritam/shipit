@@ -411,3 +411,67 @@ describe("string cycles and numeric manifest.pr", () => {
     expect(run.prNumber).toBe(7);
   });
 });
+
+describe("a stage that has only started", () => {
+  it("labels a running review like a finished one, by its lens", async () => {
+    const { stages } = await parseRun({
+      manifestRaw: undefined,
+      timelineRaw: undefined,
+      nodesRaw: [
+        { id: "setup", type: "setup", artifactPath: "00-setup.json" },
+        { id: "review-criteria-c0", event: "started" },
+      ]
+        .map((n) => JSON.stringify(n))
+        .join("\n"),
+      archiveRaw: undefined,
+      gateFiles: [],
+      readArtifact: async () => null,
+    });
+    expect(stages.at(-1)!.label).toBe("Review — criteria");
+  });
+});
+
+describe("other stages that have only started", () => {
+  const running = async (id: string) => {
+    const { stages } = await parseRun({
+      manifestRaw: undefined,
+      timelineRaw: undefined,
+      nodesRaw: [
+        { id: "setup", type: "setup", artifactPath: "00-setup.json" },
+        { id, event: "started" },
+      ]
+        .map((n) => JSON.stringify(n))
+        .join("\n"),
+      archiveRaw: undefined,
+      gateFiles: [],
+      readArtifact: async () => null,
+    });
+    return stages.at(-1)!;
+  };
+
+  it("gives a running judge its cycle and a finished judge's label", async () => {
+    expect(await running("judge-c1")).toMatchObject({ cycle: 1, label: "Judge — cycle 1" });
+  });
+
+  it("reads cycle and attempt for running fix and verify stages", async () => {
+    expect(await running("fix-c0-a1")).toMatchObject({
+      cycle: 0,
+      attempt: "a1",
+      label: "Fix — cycle 0",
+      phase: "review-loop",
+    });
+    expect(await running("fix-verify-a1-a1")).toMatchObject({
+      label: "Fix — verify catch",
+      phase: "verify",
+    });
+    expect(await running("verify-a2")).toMatchObject({
+      attempt: "a2",
+      label: "Verify — attempt 2",
+    });
+  });
+
+  it("names running implement and locate stages like finished ones", async () => {
+    expect(await running("implement-t2-a1")).toMatchObject({ label: "Implement — t2" });
+    expect(await running("locate-tests")).toMatchObject({ label: "Locate — tests" });
+  });
+});

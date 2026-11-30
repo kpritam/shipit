@@ -1,5 +1,5 @@
 import type { DerivedRun } from "@/lib/derive";
-import { durStr, shortDur } from "@/lib/derive";
+import { durStr, shortDur, runLabel } from "@/lib/derive";
 import { PHASES, PHASE_RGB } from "@/lib/constants";
 import type { Stage } from "@/lib/schema";
 import { GapBadge, StatusBadge } from "@/components/badges";
@@ -24,7 +24,7 @@ function timingNote(runs: DerivedRun[]): string {
     runs
       .map(
         (d) =>
-          `PR #${d.run.prNumber ?? "—"}` +
+          runLabel(d.run) +
           (d.proportional
             ? " stamped every stage, so its bar is real elapsed time"
             : " stamped only its final stage, so its bar is sized by stage count and marked as such"),
@@ -54,7 +54,7 @@ function SlowestGaps({ runs }: { runs: DerivedRun[] }) {
   const mx = top[0] ? top[0].ms : 1;
   return (
     <div className="slow">
-      <span className="lbl">{`longest waits between consecutive stamps · PR #${d.run.prNumber ?? "—"} only`}</span>
+      <span className="lbl">{`longest waits between consecutive stamps · ${runLabel(d.run)} only`}</span>
       {top.map((g) => {
         const ph = PH.find((p) => p.id === g.into.phase) ?? PH[0]!;
         return (
@@ -132,7 +132,7 @@ function PhaseRun({ d }: { d: DerivedRun }) {
   return (
     <div className="phb-run">
       <div className="phb-hd">
-        <b>PR #{d.run.prNumber ?? "—"}</b>
+        <b>{runLabel(d.run)}</b>
         {timed ? (
           <StatusBadge status="pass" text="real elapsed" />
         ) : (
@@ -143,7 +143,7 @@ function PhaseRun({ d }: { d: DerivedRun }) {
       <div
         className={`phb-bar${timed ? "" : " est"}`}
         role="img"
-        aria-label={`phase profile for PR ${d.run.prNumber ?? "—"}`}
+        aria-label={`phase profile for ${runLabel(d.run)}`}
       >
         {segs}
       </div>

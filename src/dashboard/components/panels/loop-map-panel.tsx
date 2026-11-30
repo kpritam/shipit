@@ -1,3 +1,4 @@
+import { runLabel } from "@/lib/derive";
 import type { ReactNode } from "react";
 import type { DerivedRun } from "@/lib/derive";
 
@@ -69,7 +70,7 @@ function LoopMapBlock({ d }: { d: DerivedRun }) {
   return (
     <div className="lmap-run">
       <div className="fnd-hd">
-        <b>PR #{r.prNumber ?? "—"}</b>
+        <b>{runLabel(r)}</b>
         <span className="lbl">{`${d.judges.length} judge passes · ${r.counts.fix_cycles ?? 0} fix cycles`}</span>
       </div>
       <div className="lmap-chain">{parts}</div>

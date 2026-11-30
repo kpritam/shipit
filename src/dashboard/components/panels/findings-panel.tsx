@@ -1,3 +1,4 @@
+import { runLabel } from "@/lib/derive";
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 import type { DerivedRun } from "@/lib/derive";
@@ -124,7 +125,7 @@ function FindingsBlock({ d }: { d: DerivedRun }) {
   return (
     <div className="fnd-run">
       <div className="fnd-hd">
-        <b>PR #{r.prNumber ?? "—"}</b>
+        <b>{runLabel(r)}</b>
         <span className="num" style={{ color: r.hasCounts ? "var(--ink-3)" : "var(--gap)" }}>
           {r.hasCounts ? `${c.findings_total ?? 0} findings` : "count not recorded"}
         </span>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { gateList } from "@/lib/derive";
 import type { DerivedRun } from "@/lib/derive";
 
 /** Direct port of the prototype's `tk()`/`renderTicker()`. One deliberate fix
@@ -43,7 +44,7 @@ export function Ticker({ runs }: { runs: DerivedRun[] }) {
   const st = runs.reduce((a, d) => a + d.stages.length, 0);
   const vc = runs.reduce((a, d) => a + (d.verifyFail ? 1 : 0), 0);
   const prsOpened = runs.filter((d) => d.run.status === "pr_opened").length;
-  const gateCmds = [...new Set(runs.map((d) => d.run.gateCommand))];
+  const gates = gateList(runs.map((d) => d.run.gateCommand));
 
   return (
     <section className="pnl a-ticker">
@@ -57,9 +58,7 @@ export function Ticker({ runs }: { runs: DerivedRun[] }) {
         <Tk label="deferred for a human" value={df} kind="hold" />
         <Tk label="verify catches" value={vc} sub="after judge pass" kind={vc ? "hot" : "ok"} />
         <Tk label="stage artifacts missing" value={gp} sub={`/ ${st}`} kind="hold" />
-        <div className="tk tk-title">
-          {`fleet readout  //  ${gateCmds.join(" / ")} as the gate`}
-        </div>
+        <div className="tk tk-title">{`fleet readout  //  ${gates} as the gate`}</div>
       </div>
     </section>
   );

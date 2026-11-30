@@ -1,3 +1,4 @@
+import { runLabel } from "@/lib/derive";
 import type { DerivedRun } from "@/lib/derive";
 import { GapBadge, StatusBadge } from "@/components/badges";
 
@@ -8,7 +9,7 @@ function IntegrityBlock({ d }: { d: DerivedRun }) {
   return (
     <div className="intg-run">
       <div className="fnd-hd">
-        <b>PR #{r.prNumber ?? "—"}</b>
+        <b>{runLabel(r)}</b>
         {d.gapStages.length ? (
           <GapBadge text={`${d.gapStages.length} of ${d.stages.length} stages`} />
         ) : (

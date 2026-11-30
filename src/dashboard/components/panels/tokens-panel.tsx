@@ -1,5 +1,5 @@
 import type { DerivedRun } from "@/lib/derive";
-import { fmtTokens } from "@/lib/derive";
+import { fmtTokens, runLabel } from "@/lib/derive";
 
 /** New panel, no prototype analog (`tokens_total` postdates it) - built from
  * the same CSS-bar vocabulary as PhasesPanel/FindingsPanel rather than
@@ -44,7 +44,7 @@ export function TokensPanel({ runs }: { runs: DerivedRun[] }) {
               const pct = n != null && max > 0 ? (n / max) * 100 : 0;
               return (
                 <div className="tok-row" key={d.run.id} data-gap={n == null ? "1" : "0"}>
-                  <span className="lbl">PR #{d.run.prNumber ?? "—"}</span>
+                  <span className="lbl">{runLabel(d.run)}</span>
                   <span className="bar">
                     <span style={{ width: `${pct}%` }} />
                   </span>

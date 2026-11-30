@@ -294,7 +294,6 @@ src/dashboard/   read-only Next.js run dashboard
 examples/        demo run data for the dashboard, and its generator
 tests/           pipeline flow tests (node:test)
 diagrams/        interactive pipeline diagram
-docs/            design spec for the dashboard
 PATTERNS.md      multi-agent design patterns behind the pipeline
 PRODUCT.md       dashboard purpose and users
 DESIGN.md        dashboard design system

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { clamp } from "@/lib/derive";
+import { clamp, judgeVerdict } from "@/lib/derive";
 import { SCORE_KEYS } from "@/lib/constants";
 import type { Stage } from "@/lib/schema";
 import { useMotion } from "../providers";
@@ -79,8 +79,10 @@ export function TrajectoryChart({ judges }: { judges: Stage[] }) {
         ctx.moveTo(x, padT - 4);
         ctx.lineTo(x, H - padB);
         ctx.stroke();
-        ctx.fillStyle = rgba(j.detail?.pass ? C.pass : C.fail, 0.95);
-        ctx.fillText((j.detail?.pass ? "✓ c" : "✕ c") + j.cycle, x, H - padB + 8);
+        const verdict = judgeVerdict(j);
+        ctx.fillStyle = rgba(verdict ? C[verdict] : C.ink3, 0.95);
+        const mark = verdict === "pass" ? "✓" : verdict === "fail" ? "✕" : "…";
+        ctx.fillText(`${mark} c${j.cycle}`, x, H - padB + 8);
       });
       SCORE_KEYS.forEach((sk, si) => {
         const pts: [number, number][] = judges.map((j, i) => [

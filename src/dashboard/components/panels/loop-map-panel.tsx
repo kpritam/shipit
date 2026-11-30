@@ -1,4 +1,4 @@
-import { runLabel } from "@/lib/derive";
+import { runLabel, judgeVerdict } from "@/lib/derive";
 import type { ReactNode } from "react";
 import type { DerivedRun } from "@/lib/derive";
 
@@ -14,13 +14,13 @@ function LoopMapBlock({ d }: { d: DerivedRun }) {
     const fix = r.stages.find(
       (s) => s.type === "fix" && s.phase === "review-loop" && s.cycle === j.cycle,
     );
-    const v = j.detail.pass ? "pass" : "fail";
+    const v = judgeVerdict(j) ?? "pending";
     parts.push(
       <span className="lmap-node" data-v={v} key={`judge-${j.id}`}>
         <b>
-          {j.detail.pass ? "✓ judge" : "✕ judge"} c{j.cycle}
+          {{ pass: "✓", fail: "✕", pending: "…" }[v]} judge c{j.cycle}
         </b>
-        <s>{j.detail.must_fix ? `${j.detail.must_fix.length} must-fix` : "0 must-fix"}</s>
+        <s>{v === "pending" ? "no verdict" : `${(j.detail.must_fix ?? []).length} must-fix`}</s>
       </span>,
     );
     if (fix) {
@@ -71,7 +71,7 @@ function LoopMapBlock({ d }: { d: DerivedRun }) {
     <div className="lmap-run">
       <div className="fnd-hd">
         <b>{runLabel(r)}</b>
-        <span className="lbl">{`${d.judges.length} judge passes · ${r.counts.fix_cycles ?? 0} fix cycles`}</span>
+        <span className="lbl">{`${d.judges.length} judge cycle${d.judges.length === 1 ? "" : "s"} · ${r.counts.fix_cycles ?? 0} fix cycles`}</span>
       </div>
       <div className="lmap-chain">{parts}</div>
       {catchNote}

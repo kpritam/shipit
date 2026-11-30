@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { SCORE_KEYS } from "@/lib/constants";
-import { buildUnits, evidenceLabel, fmtClock, fmtScore, outcomeLabel } from "@/lib/derive";
+import {
+  buildUnits,
+  evidenceLabel,
+  fmtClock,
+  fmtScore,
+  outcomeLabel,
+  judgeVerdict,
+} from "@/lib/derive";
 import type { DerivedRun, LedgerUnit } from "@/lib/derive";
 import type { Stage } from "@/lib/schema";
 import { GapBadge, LensChip, NotRecorded, StatusBadge, WarnBadge } from "@/components/badges";
@@ -214,7 +221,8 @@ function CycleCard({
 }) {
   const j = unit.judge;
   const det = j.detail ?? {};
-  const pass = !!det.pass;
+  const verdict = judgeVerdict(j);
+  const running = j.status === "running";
   const judgeGap = !!det.evidenceGap;
   const mustFix: MustFixItem[] = det.must_fix ?? [];
   const resolutions: Resolution[] = unit.fix ? (unit.fix.detail?.resolutions ?? []) : [];
@@ -224,16 +232,18 @@ function CycleCard({
   return (
     <article
       className="cyc"
-      data-v={pass ? "pass" : "fail"}
+      data-v={verdict ?? "pending"}
       data-stages={stageIds}
       data-live={live ? "1" : "0"}
     >
       <div className="cyc-hd">
         <span className="cyc-n">cycle {unit.cycle}</span>
-        {judgeGap ? (
+        {running ? (
+          <StatusBadge status="running" text="judge running" />
+        ) : judgeGap || !verdict ? (
           <GapBadge text="judge not recorded" />
         ) : (
-          <StatusBadge status={pass ? "pass" : "fail"} text={pass ? "judge pass" : "judge fail"} />
+          <StatusBadge status={verdict} text={`judge ${verdict}`} />
         )}
         {unit.fix && <StatusBadge status="pass" text={`fix ${resolutions.length}`} />}
         <span className="clk">{j.at ? fmtClock(j.at) : "no time"}</span>
@@ -243,7 +253,9 @@ function CycleCard({
       </div>
       <CycScores scores={det.scores} prev={unit.prevScores} />
       <div className="cyc-body">
-        {mustFix.length ? (
+        {running ? (
+          <p className="pnl-note">The judge is still running. No verdict yet.</p>
+        ) : mustFix.length ? (
           <MustFixPairs
             mustFix={mustFix}
             resolutions={resolutions}
@@ -262,9 +274,9 @@ function CycleCard({
       </div>
       <div className="cyc-foot">
         <span className="lbl">deferred</span>
-        <v>{judgeGap ? <NotRecorded /> : (det.deferred_count ?? 0)}</v>
+        <v>{running ? "—" : judgeGap ? <NotRecorded /> : (det.deferred_count ?? 0)}</v>
         <span className="lbl">dropped</span>
-        <v>{judgeGap ? <NotRecorded /> : (det.dropped_count ?? 0)}</v>
+        <v>{running ? "—" : judgeGap ? <NotRecorded /> : (det.dropped_count ?? 0)}</v>
         {unit.gate && <GateBadge gate={unit.gate} command={gateCommand} />}
       </div>
     </article>

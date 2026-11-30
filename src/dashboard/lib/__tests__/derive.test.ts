@@ -10,6 +10,8 @@ import {
   fmtScore,
   fmtTokens,
   isFollowupRun,
+  judgeVerdict,
+  toRegistrySummary,
   narrowLabel,
   runLabel,
   gateList,
@@ -251,5 +253,29 @@ describe("runLabel", () => {
 describe("gateList", () => {
   it("lists each recorded gate command once and skips unrecorded ones", () => {
     expect(gateList(["make check", "", "npm test", "make check"])).toBe("make check / npm test");
+  });
+});
+
+describe("a judge with no verdict yet", () => {
+  const judge = (status: string) => ({ id: "judge-c0", type: "judge", status, detail: {} });
+
+  it("has no verdict while running, or when its artifact is missing", () => {
+    expect(judgeVerdict({ status: "running" })).toBeNull();
+    expect(judgeVerdict({ status: "info" })).toBeNull();
+    expect(judgeVerdict({ status: "pass" })).toBe("pass");
+    expect(judgeVerdict({ status: "fail" })).toBe("fail");
+  });
+
+  it("is never reported to the run registry as a failure", () => {
+    const run = buildRun("20260101-000000", {
+      manifest: {},
+      stages: [judge("running")],
+      archive: undefined,
+      reviewLenses: {},
+      pr: null,
+      prNumber: null,
+      pending: [],
+    } as unknown as ParsedRun);
+    expect(toRegistrySummary(derive(run)).judgeChain).toEqual(["pending"]);
   });
 });

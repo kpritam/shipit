@@ -104,7 +104,7 @@ const FAILED_STATUSES = new Set<RegistryRunSummary["status"]>([
 function RegistryRow({ r }: { r: RegistryRunSummary }) {
   const dur = durStr(r.durationMs);
   const tok = fmtTokens(r.tokensTotal);
-  const chain = r.judgeChain.map((v) => (v === "pass" ? "✓" : "✕")).join(" ");
+  const chain = r.judgeChain.map((v) => ({ pass: "✓", fail: "✕", pending: "…" })[v]).join(" ");
   const clean = r.mustFix === 0 && r.status === "pr_opened";
   // The label previously read "pr opened" unconditionally regardless of
   // `r.status` - only the badge's color/glyph tracked the real status. A

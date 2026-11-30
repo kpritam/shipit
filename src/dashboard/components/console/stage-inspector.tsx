@@ -1,7 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { PHASES, TAG_COLOR, TYPE_NAME, TYPE_TAG } from "@/lib/constants";
-import { fmtClock, shortDur } from "@/lib/derive";
+import { fmtClock, shortDur, judgeVerdict } from "@/lib/derive";
 import type { DerivedRun } from "@/lib/derive";
 import { reviewLensKey } from "@/lib/schema";
 import type { Stage } from "@/lib/schema";
@@ -495,18 +495,28 @@ function LensFindingsSection({ derived: d, s }: { derived: DerivedRun; s: Stage 
 }
 
 function JudgeBody({ t, derived: d, s }: { t: StageDetail; derived: DerivedRun; s: Stage }) {
+  const verdict = judgeVerdict(s);
   return (
     <>
       <div className="box" style={{ display: "flex", flexDirection: "column", gap: 7 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <StatusBadge
-            status={t.pass ? "pass" : "fail"}
-            text={t.pass ? "cycle passed" : "sent back"}
-          />
-          <span className="lbl">
-            {(t.must_fix ?? []).length} must-fix &middot; {t.deferred_count ?? 0} deferred &middot;{" "}
-            {t.dropped_count ?? 0} dropped
-          </span>
+          {verdict ? (
+            <>
+              <StatusBadge
+                status={verdict}
+                text={verdict === "pass" ? "cycle passed" : "sent back"}
+              />
+              <span className="lbl">
+                {(t.must_fix ?? []).length} must-fix &middot; {t.deferred_count ?? 0} deferred
+                &middot; {t.dropped_count ?? 0} dropped
+              </span>
+            </>
+          ) : (
+            <StatusBadge
+              status={s.status === "running" ? "running" : "info"}
+              text="no verdict yet"
+            />
+          )}
         </div>
       </div>
       {(t.must_fix ?? []).length > 0 && (

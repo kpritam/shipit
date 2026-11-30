@@ -167,6 +167,14 @@ export function buildRun(runId: string, parsed: ParsedRun): Run {
   };
 }
 
+export type Verdict = "pass" | "fail";
+
+/** What a judge decided, or null when it has not: it is still running, or left
+ * no artifact. Null must never be shown as a failure. */
+export function judgeVerdict(judge: { status: string }): Verdict | null {
+  return judge.status === "pass" || judge.status === "fail" ? judge.status : null;
+}
+
 export interface DerivedRun {
   run: Run;
   stages: Stage[];
@@ -182,7 +190,7 @@ export interface DerivedRun {
   gapStages: Stage[];
   verifyFail: Stage | undefined;
   finalJudge: Stage | undefined;
-  cycleVerdicts: { cycle: number | string; pass: boolean }[];
+  cycleVerdicts: { cycle: number | string; verdict: Verdict | null }[];
 }
 
 export function derive(run: Run): DerivedRun {
@@ -219,7 +227,7 @@ export function derive(run: Run): DerivedRun {
     gapStages: gaps,
     verifyFail,
     finalJudge: judges.at(-1),
-    cycleVerdicts: judges.map((j) => ({ cycle: j.cycle ?? 0, pass: j.status === "pass" })),
+    cycleVerdicts: judges.map((j) => ({ cycle: j.cycle ?? 0, verdict: judgeVerdict(j) })),
   };
 }
 
@@ -357,7 +365,7 @@ export interface RegistryRunSummary {
   durationMs: number | null;
   tokensTotal: number | null;
   verifyFail: boolean;
-  judgeChain: ("pass" | "fail")[];
+  judgeChain: (Verdict | "pending")[];
   mustFix: number;
   deferred: number;
   criteriaProven: number;
@@ -387,7 +395,7 @@ export function toRegistrySummary(d: DerivedRun): RegistryRunSummary {
     durationMs: d.durationMs,
     tokensTotal: d.run.tokensTotal,
     verifyFail: !!d.verifyFail,
-    judgeChain: d.cycleVerdicts.map((cv) => (cv.pass ? "pass" : "fail")),
+    judgeChain: d.cycleVerdicts.map((cv) => cv.verdict ?? "pending"),
     mustFix: c.must_fix ?? 0,
     deferred: c.deferred ?? 0,
     criteriaProven: c.criteria_proven ?? 0,

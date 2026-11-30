@@ -1,4 +1,4 @@
-import { runLabel } from "@/lib/derive";
+import { runLabel, judgeVerdict } from "@/lib/derive";
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 import type { DerivedRun } from "@/lib/derive";
@@ -88,7 +88,8 @@ function JudgeTrail({ judges }: { judges: DerivedRun["judges"] }) {
   return (
     <>
       {judges.map((j, i) => {
-        const n = (j.detail.must_fix || []).length;
+        const verdict = judgeVerdict(j);
+        const n = verdict ? (j.detail.must_fix || []).length : "…";
         return (
           <Fragment key={j.id}>
             {i > 0 && (
@@ -96,7 +97,7 @@ function JudgeTrail({ judges }: { judges: DerivedRun["judges"] }) {
                 →
               </span>
             )}
-            <span className="trail-chip" data-v={j.detail.pass ? "pass" : "fail"}>
+            <span className="trail-chip" data-v={verdict ?? "pending"}>
               <b>c{j.cycle}</b>
               <v>{n}</v>
             </span>

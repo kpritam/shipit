@@ -1,5 +1,5 @@
 import { PHASES, TYPE_NAME, TYPE_TAG } from "@/lib/constants";
-import { clamp, fmtClock, narrowLabel } from "@/lib/derive";
+import { clamp, fmtClock, narrowLabel, judgeVerdict } from "@/lib/derive";
 import type { DerivedRun } from "@/lib/derive";
 import type { Phase, Stage, StageStatus } from "@/lib/schema";
 import { readTokens, rgba } from "./canvas-colors";
@@ -213,6 +213,9 @@ export function microOf(s: Stage, d: DerivedRun): string {
       return t.evidenceGap ? "no artifact" : (t.findings || []).length + " findings";
     }
     case "judge": {
+      if (!judgeVerdict(s)) {
+        return "no verdict yet";
+      }
       return t.pass
         ? (t.deferred_count || 0) + " deferred"
         : (t.must_fix || []).length + " must-fix";

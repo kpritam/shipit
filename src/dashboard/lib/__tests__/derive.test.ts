@@ -9,6 +9,8 @@ import {
   evidenceLabel,
   fmtScore,
   fmtTokens,
+  isFollowupRun,
+  narrowLabel,
   outcomeLabel,
   parseRunIdToIso,
   pickScoredPair,
@@ -209,5 +211,30 @@ describe("buildRun start time", () => {
   it("has a start time for a follow-up run whose id is not a timestamp", () => {
     const run = buildRun("pr-42-20260902-220030", parsed({ started_at: "2026-09-02T22:00:30Z" }));
     expect(run.startedAt).toBe("2026-09-02T22:00:30Z");
+  });
+});
+
+describe("isFollowupRun", () => {
+  const withStages = (ids: string[]) => ({ stages: ids.map((id) => ({ id })) });
+
+  it("recognises a /shipit-followup run by the stage ids only it writes", () => {
+    expect(isFollowupRun(withStages(["collect"]))).toBe(true);
+    expect(isFollowupRun(withStages(["collect", "triage", "address-a1", "publish"]))).toBe(true);
+  });
+
+  it("does not match a /shipit run, including one still in flight", () => {
+    expect(isFollowupRun(withStages(["setup", "plan", "fix-c0-a1", "pr"]))).toBe(false);
+    expect(isFollowupRun(withStages([]))).toBe(false);
+  });
+});
+
+describe("narrowLabel", () => {
+  it("keeps a label that fits and cuts a longer one without an ellipsis", () => {
+    expect(narrowLabel("tests", 5)).toBe("tests");
+    expect(narrowLabel("correctness", 4)).toBe("corr");
+  });
+
+  it("drops the pending-stage wrapping so the lens name survives the cut", () => {
+    expect(narrowLabel("review criteria c0", 4)).toBe("crit");
   });
 });

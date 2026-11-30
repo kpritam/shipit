@@ -1,4 +1,4 @@
-import { buildServices } from "@/lib/derive";
+import { buildServices, isFollowupRun } from "@/lib/derive";
 import { listRuns } from "@/lib/runs";
 import { PageNav } from "@/components/page-nav";
 import { Delta } from "@/components/panels/delta";
@@ -20,7 +20,9 @@ export default async function TrendsPage({
 }) {
   const [{ repo }, allRuns] = await Promise.all([searchParams, listRuns()]);
   const services = buildServices(allRuns);
-  const scopedRuns = repo ? allRuns.filter((d) => d.run.repo === repo) : allRuns;
+  const inScope = repo ? allRuns.filter((d) => d.run.repo === repo) : allRuns;
+  const scopedRuns = inScope.filter((d) => !isFollowupRun(d.run));
+  const followups = inScope.length - scopedRuns.length;
   const label = repo ? (services.find((s) => s.repo === repo)?.label ?? repo) : "All repos";
 
   return (
@@ -49,6 +51,11 @@ export default async function TrendsPage({
         </form>
       </div>
       <div className="page-bd">
+        {followups > 0 && (
+          <p className="pnl-note">
+            {`${followups} follow-up run${followups === 1 ? " is" : "s are"} not compared here: a follow-up addresses PR comments and records no scores or findings. The run registry lists every run.`}
+          </p>
+        )}
         <Delta runs={scopedRuns} />
         <FindingsPanel runs={scopedRuns} />
         <LoopMapPanel runs={scopedRuns} />

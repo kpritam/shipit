@@ -568,4 +568,19 @@ export function shortDur(ms: number | null | undefined): string {
   return `+${Math.floor(m / 60)}h${pad2(m % 60)}`;
 }
 
+// Stage ids, not types: the parser files these under setup, plan and pr.
+const FOLLOWUP_STAGES = new Set(["collect", "triage", "publish"]);
+
+/** A /shipit-followup run addresses PR comments. It has no plan, scores or
+ * findings of its own, so run-against-run comparisons must leave it out. */
+export function isFollowupRun(run: { stages: { id: string }[] }): boolean {
+  return run.stages.some((s) => FOLLOWUP_STAGES.has(s.id));
+}
+
+/** A node label for a slot too narrow for the full one: a plain cut, because an
+ * ellipsis would take one of the few characters that fit. */
+export function narrowLabel(label: string, maxChars: number): string {
+  return label.replace(/^review (.+) c\d+$/, "$1").slice(0, Math.max(1, maxChars));
+}
+
 export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));

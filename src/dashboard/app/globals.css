@@ -1533,7 +1533,7 @@ html[data-motion="off"] .toggle i {
   display: flex;
   align-items: stretch;
   background: var(--bg-2);
-  overflow-x: auto;
+  flex-wrap: wrap;
 }
 .verdict .vd {
   padding: 7px 12px 8px;
@@ -1574,15 +1574,6 @@ html[data-motion="off"] .toggle i {
   font-weight: 400;
   color: var(--ink-2);
   line-height: 1.45;
-}
-.verdict .vd.flex {
-  flex: 0 1 auto;
-  min-width: 88px;
-  overflow: hidden;
-}
-.verdict .vd.flex v {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .verdict-task {
   display: flex;

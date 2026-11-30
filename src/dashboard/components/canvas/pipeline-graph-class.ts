@@ -1,5 +1,5 @@
 import { PHASES, TYPE_NAME, TYPE_TAG } from "@/lib/constants";
-import { clamp, fmtClock } from "@/lib/derive";
+import { clamp, fmtClock, narrowLabel } from "@/lib/derive";
 import type { DerivedRun } from "@/lib/derive";
 import type { Phase, Stage, StageStatus } from "@/lib/schema";
 import { readTokens, rgba } from "./canvas-colors";
@@ -112,6 +112,15 @@ function fit(
     s = s.slice(0, -1);
   }
   return s + "…";
+}
+
+/** True for a parallel sibling whose full label does not fit beside its chip. */
+function isNarrow(ctx: CanvasRenderingContext2D, n: GraphNode): boolean {
+  if (!n.groupSize) {
+    return false;
+  }
+  ctx.font = "600 10.5px ui-monospace, Menlo, monospace";
+  return ctx.measureText(n.short).width > n.w - 44;
 }
 
 // ---------------------------------------------------------------------------
@@ -1145,6 +1154,23 @@ export class PipelineGraph {
         ctx.textBaseline = "middle";
         ctx.fillStyle = rgba(sc, a);
         ctx.fillText(n.status === "pass" ? "✓" : "✕", n.x, n.y + 1);
+      } else if (isNarrow(ctx, n)) {
+        // A parallel sibling too narrow for chip + label: a short name only,
+        // with the status glyph below it (compact: only when not passed).
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "600 9px ui-monospace, Menlo, monospace";
+        ctx.fillStyle = rgba(C.ink, a);
+        const chars = Math.floor((n.w - 4) / ctx.measureText("0").width);
+        const mark = n.status === "pass" ? "✓" : n.status === "fail" ? "✕" : "…";
+        const name = narrowLabel(n.short, this.compact && n.status !== "pass" ? chars - 1 : chars);
+        if (this.compact) {
+          ctx.fillText(n.status === "pass" ? name : name + mark, n.x, n.y);
+        } else {
+          ctx.fillText(name, n.x, n.ty + 14);
+          ctx.fillStyle = rgba(sc, a);
+          ctx.fillText(mark, n.x, n.by - 12);
+        }
       } else {
         // type chip
         const tag = TYPE_TAG[n.type] || "•";
@@ -1195,7 +1221,10 @@ export class PipelineGraph {
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
         ctx.fillStyle = rgba(C.ink3, 0.85 * a);
-        ctx.fillText(n.groupSize + " in parallel", (n.groupSpan.lx + n.groupSpan.rx) / 2, n.by + 6);
+        if (!this.compact) {
+          const mid = (n.groupSpan.lx + n.groupSpan.rx) / 2;
+          ctx.fillText(n.groupSize + " in parallel", mid, n.by + 6);
+        }
       }
       // focus reticle
       if (isFocus) {

@@ -236,14 +236,51 @@ Every image below is the dashboard rendering the demo data in [`examples/`](exam
 </p>
 <p align="center"><sub>The pipeline graph. Particles trace each stage into the stages it fed; parallel locate and review lenses share a row.</sub></p>
 
-| | |
-|---|---|
-| ![Run registry](.github/assets/screenshots/runs-overview.png) | ![Repo page](.github/assets/screenshots/repo-page.png) |
-| **Run registry.** Every run, grouped by repo, with outcome, duration, tokens, judge cycles and final scores. | **Repo page.** One repo's runs, with a link to its trends. |
-| ![Run console with fix cycles](.github/assets/screenshots/run-console-fix-cycles.png) | ![Run in flight](.github/assets/screenshots/run-console-in-flight.png) |
-| **Fix cycles.** Three judge cycles and a verify catch, with each must-fix item traced to what the fixer did. | **In flight.** Running stages pulse; stages not started yet show as dashed placeholders; missing values read "not recorded". |
-| ![Stage inspector](.github/assets/screenshots/stage-inspector-judge.png) | ![Trends](.github/assets/screenshots/trends.png) |
-| **Stage inspector.** A judge cycle's verdict, must-fix items with the lens that raised them, deferred and dropped findings. | **Trends.** Scores run against run, findings by severity and lens, the review loop, evidence integrity, phase timing and token spend. |
+Click any image to open it at full resolution.
+
+### Judge, fix, re-review
+
+Each must-fix item sits next to what the fixer did, with the evidence. The verify column shows which acceptance criteria were proven.
+
+<img src=".github/assets/screenshots/ledger-detail.png" alt="Ledger with two judge cycles: a must-fix item beside its fix and evidence, items left for a human, and verified acceptance criteria" width="900">
+
+### Run registry
+
+Every run, grouped by repo, with outcome, duration, tokens, judge cycles and final scores.
+
+<img src=".github/assets/screenshots/runs-overview.png" alt="Run registry grouped by repo" width="900">
+
+### Fix cycles
+
+Three judge cycles and a verify catch, with each must-fix item traced to what the fixer did.
+
+<img src=".github/assets/screenshots/run-console-fix-cycles.png" alt="Run console with three judge cycles and a verify catch" width="900">
+
+### Stage inspector
+
+A judge cycle's verdict and its must-fix items, with the lens that raised them.
+
+<img src=".github/assets/screenshots/stage-inspector-judge.png" alt="Run console with judge cycle 0 focused in the stage inspector" width="900">
+
+### Run in flight
+
+Running stages are highlighted, stages not started yet show as dashed placeholders, and missing scores read "not recorded".
+
+<img src=".github/assets/screenshots/run-console-in-flight.png" alt="Run console for a run still in progress" width="900">
+
+### Repo page
+
+One repo's runs, with a link to its trends.
+
+<img src=".github/assets/screenshots/repo-page.png" alt="Repo page listing the runs of one repo" width="900">
+
+<details>
+<summary><strong>Trends</strong>: scores run against run, findings, review loop, evidence integrity, phase timing and token spend</summary>
+<br>
+
+<img src=".github/assets/screenshots/trends.png" alt="Trends page for one repo" width="900">
+
+</details>
 
 ## Repo layout
 

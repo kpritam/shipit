@@ -43,12 +43,12 @@ function Cell({
 }: {
   label: string;
   value: React.ReactNode;
-  cls?: "ok" | "hot" | "hold" | "wide" | "flex";
+  cls?: "ok" | "hot" | "hold" | "wide";
 }) {
   return (
-    <div className={`vd${cls === "wide" ? " wide" : cls === "flex" ? " flex" : ""}`}>
+    <div className={`vd${cls === "wide" ? " wide" : ""}`}>
       <span className="lbl">{label}</span>
-      <v className={cls && cls !== "wide" && cls !== "flex" ? cls : undefined}>{value}</v>
+      <v className={cls && cls !== "wide" ? cls : undefined}>{value}</v>
     </div>
   );
 }
@@ -123,7 +123,7 @@ function BaseCommitValue({
 }) {
   return (
     <span className="dim num">
-      {baseSha || "?"} {commitSha ? `→ ${commitSha.slice(0, 7)}` : ""}
+      {baseSha ? baseSha.slice(0, 7) : "?"} {commitSha ? `→ ${commitSha.slice(0, 7)}` : ""}
     </span>
   );
 }
@@ -214,10 +214,7 @@ export function Verdict({ derived: d }: { derived: DerivedRun }) {
             </span>
           }
         />
-        <div className="vd flex" title={r.pr?.branch ?? ""}>
-          <span className="lbl">branch</span>
-          <BranchValue branch={r.pr?.branch} />
-        </div>
+        <Cell label="branch" value={<BranchValue branch={r.pr?.branch} />} />
         <Cell
           label="base → commit"
           value={<BaseCommitValue baseSha={r.baseSha} commitSha={r.pr?.commitSha} />}
